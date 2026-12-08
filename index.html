@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aptitude Quiz — AI-Assisted Interactive Module | JSPM University Pune</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- External CDNs: SheetJS (Excel), jsPDF & jsPDF-AutoTable (PDF Generation) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       FROZEN GLOBAL DESIGN & RESET
+       Freeze Instruction-01: DARK VIOLET + DARK MAROON + LIGHT YELLOW
+       ========================================================================= */
+    :root {
+      --dark-violet: #2E0854;
+      --dark-maroon: #580A26;
+      --light-yellow: #FFF59D;
+      --light-pink: #FFB6C1;
+      --dark-navy: #00004D;
+      --light-green: #90EE90;
+      --light-golden: #FAFAD2;
+      --dark-red: #8B0000;
+      --dark-green: #006400;
+      --dark-blue: #00008B;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --border-soft: rgba(46, 8, 84, 0.18);
+      --shadow-lg: 0 14px 36px rgba(18, 4, 34, 0.32);
+      --shadow-md: 0 8px 20px rgba(18, 4, 34, 0.22);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #111827;
+      /* FREEZE INSTRUCTION-01: Background of ALL screens */
+      background: linear-gradient(135deg, #2E0854 0%, #580A26 52%, #FFF59D 100%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       PERSISTENT TOP BAR (FREEZE INSTRUCTION-02 + 3-PDF TOGGLE BAR + EXCEL)
+       ========================================================================= */
+    .global-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(26, 5, 48, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(255, 245, 157, 0.45);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* FREEZE INSTRUCTION-02: Top-left corner on ALL screens */
+    .inst-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #FFF59D, #FFE082);
+      color: #2E0854;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      letter-spacing: 0.01em;
+    }
+
+    .pdf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 245, 157, 0.4);
+      border-radius: 999px;
+      padding: 3px 6px 3px 10px;
+      gap: 5px;
+      color: #FFF;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pdf-pill span.pdf-label {
+      color: #FFF59D;
+      margin-right: 2px;
+    }
+
+    .btn-mini {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-mini:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-view { background: #38BDF8; color: #082F49; }
+    .btn-dl   { background: #90EE90; color: #064E3B; }
+
+    .btn-excel-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #16A34A, #15803D);
+      color: #FFFFFF;
+      border: 1.5px solid #BBF7D0;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    .btn-excel-top:hover { transform: translateY(-1px); }
+    .excel-count-badge {
+      background: #FFF59D;
+      color: #14532D;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER & SCREEN TRANSITIONS
+       ========================================================================= */
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.35s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       SCREEN-01: OPENING SCREEN
+       ========================================================================= */
+    .marquee-banner {
+      background-color: var(--light-pink);
+      border: 3px solid #2E0854;
+      border-radius: var(--radius-lg);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .marquee-banner marquee {
+      font-size: 50px;
+      color: var(--dark-navy);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .marquee-banner marquee {
+        font-size: 28px;
+      }
+    }
+
+    /* Advisory Board Hoarding: Fit to text, Light Green, Centered */
+    .advisory-hoarding {
+      background-color: var(--light-green);
+      border: 3px solid #14532D;
+      border-radius: var(--radius-lg);
+      width: fit-content;
+      max-width: 100%;
+      margin: 24px auto;
+      padding: 20px 30px;
+      box-shadow: var(--shadow-lg);
+      color: #052E16;
+    }
+
+    .advisory-title {
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #052E16;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(5, 46, 22, 0.25);
+      letter-spacing: 0.02em;
+    }
+
+    .advisory-table {
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 1rem;
+    }
+
+    .advisory-table td {
+      padding: 5px 12px 5px 0;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .advisory-table td.adv-name {
+      font-weight: 800;
+      white-space: nowrap;
+      padding-right: 28px;
+      color: #052E16;
+    }
+
+    .advisory-table td.adv-role {
+      font-weight: 600;
+      color: #14532D;
+    }
+
+    /* Three Equidistant Visiting Cards */
+    .visiting-cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin: 28px 0;
+    }
+
+    @media (max-width: 768px) {
+      .visiting-cards-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .visiting-card {
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      border: 2.5px solid rgba(46, 8, 84, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visiting-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+
+    .vc-1 { background-color: var(--light-golden); color: var(--dark-red); }
+    .vc-2 { background-color: var(--light-pink);   color: var(--dark-green); }
+    .vc-3 { background-color: #FFFFE0;             color: var(--dark-blue); }
+
+    .vc-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      margin-bottom: 10px;
+    }
+
+    .vc-name {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .vc-sub {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 6px;
+      opacity: 0.88;
+    }
+
+    /* Bottom Highlights Banner */
+    .highlights-banner {
+      background: var(--card-bg);
+      border: 3px solid #2E0854;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      margin-top: 24px;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 16px 0 22px;
+    }
+
+    @media (max-width: 900px) {
+      .highlights-grid { grid-template-columns: 1fr; }
+    }
+
+    .highlight-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-top: 4px solid #2E0854;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .highlight-box h4 {
+      color: #2E0854;
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .highlight-box p {
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .highlight-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* =========================================================================
+       SHARED CARDS, BANNERS & BUTTONS
+       ========================================================================= */
+    .pink-title-banner {
+      background-color: var(--light-pink);
+      color: #000000;
+      font-weight: 900;
+      font-size: 1.75rem;
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: var(--radius-lg);
+      border: 3px solid #2E0854;
+      box-shadow: var(--shadow-md);
+      max-width: 540px;
+      margin: 0 auto 22px;
+    }
+
+    .card-panel {
+      background: var(--card-bg);
+      border: 2px solid rgba(46, 8, 84, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #2E0854, #580A26);
+      color: #FFF59D;
+      border: 2px solid #FFF59D;
+      border-radius: var(--radius-md);
+      padding: 13px 26px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(46, 8, 84, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(46, 8, 84, 0.45);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #F1F5F9;
+      color: #1E293B;
+      border: 2px solid #94A3B8;
+      border-radius: var(--radius-md);
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: #E2E8F0; }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #15803D, #16A34A);
+      color: #FFFFFF;
+      border: 2px solid #86EFAC;
+      border-radius: var(--radius-md);
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-success:hover { filter: brightness(1.06); }
+
+    .btn-warning {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #D97706, #F59E0B);
+      color: #FFFFFF;
+      border: 2px solid #FEF08A;
+      border-radius: var(--radius-md);
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       SCREEN-02: STUDENT PROFILE FORM
+       ========================================================================= */
+    .attempt-init-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #FEF3C7;
+      border: 2px solid #D97706;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+
+    .attempt-init-box.initialized {
+      background: #DCFCE7;
+      border-color: #16A34A;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: #2E0854;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: #0F172A;
+      transition: border-color 0.15s ease;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: #2E0854;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 11px 16px;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      color: #1E293B;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.selected {
+      background: #2E0854;
+      color: #FFF59D;
+      border-color: #2E0854;
+      box-shadow: 0 4px 12px rgba(46, 8, 84, 0.28);
+    }
+
+    .radio-grid-branches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .radio-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1E293B;
+      transition: all 0.15s ease;
+    }
+    .radio-pill:hover { border-color: #580A26; background: #FFFBEB; }
+    .radio-pill input[type="radio"] { accent-color: #2E0854; width: 16px; height: 16px; cursor: pointer; }
+    .radio-pill.checked {
+      background: #EDE9FE;
+      border-color: #2E0854;
+      color: #2E0854;
+      font-weight: 800;
+    }
+
+    .prn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .prn-row .text-input { flex: 1; min-width: 200px; }
+
+    /* =========================================================================
+       SCREEN-03: QUIZ ENGINE
+       ========================================================================= */
+    .profile-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 2.5px solid #2E0854;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .profile-strip-item {
+      font-size: 0.86rem;
+      color: #334155;
+    }
+    .profile-strip-item strong {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .time-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric-tile {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #000000; /* Strict BLACK per requirement */
+    }
+
+    .metric-value.resp-green { color: #008000 !important; }
+    .metric-value.resp-red   { color: #DC2626 !important; }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid #CBD5E1;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16A34A, #EAB308, #DC2626);
+      transition: width 0.35s linear;
+    }
+
+    .quiz-size-selector {
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .domain-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-broad {
+      background: #2E0854;
+      color: #FFF59D;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .badge-sub {
+      background: #FCE7F3;
+      color: #831843;
+      border: 1px solid #F9A8D4;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-counter {
+      background: #E0F2FE;
+      color: #075985;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-left: auto;
+    }
+
+    .mcq-statement {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #0F172A;
+      background: #F8FAFC;
+      border-left: 5px solid #580A26;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-toggle-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      padding: 15px 18px;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #0F172A;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-toggle-btn:hover:not(:disabled) {
+      border-color: #2E0854;
+      background: #FAF5FF;
+      transform: translateY(-1px);
+    }
+
+    .option-toggle-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #1E293B;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    /* Strict feedback colors */
+    .option-toggle-btn.opt-correct {
+      background-color: #90EE90 !important;
+      border-color: #15803D !important;
+      color: #052E16 !important;
+      font-weight: 800;
+    }
+    .option-toggle-btn.opt-correct .opt-letter {
+      background: #15803D;
+      color: #FFFFFF;
+    }
+
+    .option-toggle-btn.opt-wrong {
+      background-color: #FF4D4D !important;
+      border-color: #991B1B !important;
+      color: #FFFFFF !important;
+      font-weight: 800;
+    }
+    .option-toggle-btn.opt-wrong .opt-letter {
+      background: #7F1D1D;
+      color: #FFFFFF;
+    }
+
+    .instant-tip-box {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      color: #78350F;
+      display: none;
+    }
+
+    /* =========================================================================
+       SCREEN-09: ASSESSMENT REPORT
+       ========================================================================= */
+    .score-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, #2E0854, #580A26);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      border: 2px solid #FFF59D;
+    }
+
+    .score-card .sc-val {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #FFF59D;
+    }
+
+    .score-card .sc-lbl {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.9;
+    }
+
+    .swoc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 16px 0 24px;
+    }
+
+    @media (max-width: 820px) {
+      .swoc-grid { grid-template-columns: 1fr; }
+    }
+
+    .swoc-card {
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 2px solid;
+    }
+
+    .swoc-s { background: #F0FDF4; border-color: #16A34A; }
+    .swoc-w { background: #FEF2F2; border-color: #DC2626; }
+    .swoc-o { background: #EFF6FF; border-color: #2563EB; }
+    .swoc-c { background: #FFFBEB; border-color: #D97706; }
+
+    .swoc-card h4 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .swoc-card ol {
+      padding-left: 20px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #CBD5E1;
+      margin: 14px 0 22px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #FFFFFF;
+    }
+
+    table.data-table th {
+      background: #2E0854;
+      color: #FFF59D;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .share-box {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       SCREEN-10: GRATITUDE & FEEDBACK
+       ========================================================================= */
+    .gratitude-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
+      border: 3px solid #2E0854;
+      border-radius: var(--radius-lg);
+      padding: 36px 30px;
+      box-shadow: var(--shadow-lg);
+      max-width: 900px;
+      margin: 10px auto;
+      text-align: center;
+    }
+
+    .gratitude-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.35rem;
+      color: #2E0854;
+      margin-bottom: 16px;
+    }
+
+    .gratitude-body {
+      font-size: 1.04rem;
+      color: #1E293B;
+      line-height: 1.8;
+      text-align: justify;
+      margin-bottom: 24px;
+    }
+
+    .appeal-box {
+      background: #FCE7F3;
+      border: 2.5px dashed #831843;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin: 22px 0;
+      color: #500724;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    /* =========================================================================
+       MODAL VIEWER FOR FROZEN 3 PDFs
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 5, 28, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 1080px;
+      max-height: 88vh;
+      border-radius: var(--radius-lg);
+      border: 3px solid #FFF59D;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: #2E0854;
+      color: #FFF59D;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-controls {
+      padding: 12px 20px;
+      background: #F1F5F9;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    /* =========================================================================
+       TOAST NOTIFICATIONS
+       ========================================================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: #1E1B4B;
+      color: #FFF59D;
+      border-left: 5px solid #22C55E;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      font-size: 0.86rem;
+      font-weight: 600;
+      animation: fadeSlideIn 0.25s ease;
+    }
+    .toast.error { border-left-color: #EF4444; background: #450A0A; color: #FEE2E2; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PERSISTENT TOP BAR (FREEZE INSTRUCTION-02 + 3 FROZEN PDFs + EXCEL)
+       ========================================================================= -->
+  <header class="global-topbar">
+    <!-- FREEZE INSTRUCTION-02: Top-Left Corner on ALL Screens -->
+    <div class="inst-badge" title="JSPM University Pune Institutional Badge">
+      <span>🎓</span>
+      <span>FOR UG &amp; PG Students of JSPM University Pune</span>
+    </div>
+
+    <!-- Persistent Frozen 3-PDF Toggle Bar & Excel Status -->
+    <div class="pdf-toolbar">
+      <div class="pdf-pill">
+        <span class="pdf-label">PDF 1: Syllabus</span>
+        <button type="button" class="btn-mini btn-view" onclick="openPdfModal('syllabus')">Display</button>
+        <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('syllabus')">Download</button>
+      </div>
+      <div class="pdf-pill">
+        <span class="pdf-label">PDF 2: Glossary (201)</span>
+        <button type="button" class="btn-mini btn-view" onclick="openPdfModal('glossary')">Display</button>
+        <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('glossary')">Download</button>
+      </div>
+      <div class="pdf-pill">
+        <span class="pdf-label">PDF 3: Tricks &amp; Tips</span>
+        <button type="button" class="btn-mini btn-view" onclick="openPdfModal('tips')">Display</button>
+        <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('tips')">Download</button>
+      </div>
+      <button type="button" class="btn-excel-top" onclick="downloadMyFileXlsx()" title="Download MyFile.xlsx Workbook">
+        <span>📊 Download MyFile.xlsx</span>
+        <span class="excel-count-badge" id="globalExcelCount">0 rows</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- =======================================================================
+         SCREEN-01: OPENING SCREEN
+         ======================================================================= -->
+    <section id="screen-01" class="screen active">
+      <!-- Top Light Pink Banner with 50px Dark Navy Blue Bold Marquee -->
+      <div class="marquee-banner">
+        <marquee behavior="scroll" direction="left" scrollamount="7" onmouseover="this.stop();" onmouseout="this.start();">
+          AI-Assisted Interactive Module for Aptitude and Logical Reasoning Self Preparation
+        </marquee>
+      </div>
+
+      <!-- Advisory Board Hoarding (Fit to Text, Light Green, Centered) -->
+      <div class="advisory-hoarding">
+        <div class="advisory-title">Advisory Board</div>
+        <table class="advisory-table">
+          <tbody>
+            <tr>
+              <td class="adv-name">Hon. Dr. Ravi Joshi</td>
+              <td class="adv-role">President JSPM University Pune</td>
+            </tr>
+            <tr>
+              <td class="adv-name">Hon. Dr. Rajendra Kanphade</td>
+              <td class="adv-role">Vice Chancellor, JSPM University Pune</td>
+            </tr>
+            <tr>
+              <td class="adv-name">Hon. Dr. Ajit Thete</td>
+              <td class="adv-role">Pro Vice Chancellor, JSPM University Pune</td>
+            </tr>
+            <tr>
+              <td class="adv-name">Hon. Dr. Rajkumar Deshpande</td>
+              <td class="adv-role">AI Expert &amp; Project Mentor, JSPM University Pune</td>
+            </tr>
+            <tr>
+              <td class="adv-name">Hon. Dr. Swapnil Lahudkar</td>
+              <td class="adv-role">Dean, FST, JSPM University Pune</td>
+            </tr>
+            <tr>
+              <td class="adv-name">Hon. Dr. T. Nagraj</td>
+              <td class="adv-role">Dean, Student Affairs, JSPM University Pune</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Three Equidistant Visiting Cards -->
+      <div class="visiting-cards-row">
+        <div class="visiting-card vc-1">
+          <div class="vc-badge">Faculty Coordinator</div>
+          <div class="vc-name">Dr. Anjali Upadhye</div>
+          <div class="vc-sub">JSPM University Pune</div>
+        </div>
+        <div class="visiting-card vc-2">
+          <div class="vc-badge">Module Architect &amp; Mentor</div>
+          <div class="vc-name">Prof. Madhukar Kasture</div>
+          <div class="vc-sub">JSPM University Pune</div>
+        </div>
+        <div class="visiting-card vc-3">
+          <div class="vc-badge">Academic Collaborator</div>
+          <div class="vc-name">Dr. Mallikarjun Shrigan</div>
+          <div class="vc-sub">JSPM University Pune</div>
+        </div>
+      </div>
+
+      <!-- Bottom Banner: Highlights of Syllabus, Glossary, Tricks & Tips -->
+      <div class="highlights-banner">
+        <h3 style="color:#2E0854; font-size:1.3rem; font-weight:900; text-align:center;">
+          Frozen Reference Knowledge Base — Syllabus, Glossary &amp; Strategy Highlights
+        </h3>
+        <div class="highlights-grid">
+          <div class="highlight-box">
+            <div>
+              <h4>📘 Master Syllabus (42 Domains)</h4>
+              <p>Comprehensive 6-Section framework (A: Quantitative &amp; Numerical, B: Verbal &amp; Analytical, C: Non-Verbal &amp; Spatial, D: Verbal Ability, E: General/Scientific/Academic, F: Recruitment &amp; Occupational) with UG/PG &amp; Recruitment Exam Design Guidance.</p>
+            </div>
+            <div class="highlight-actions">
+              <button type="button" class="btn-mini btn-view" onclick="openPdfModal('syllabus')">👁 Display PDF</button>
+              <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('syllabus')">⬇ Download PDF</button>
+            </div>
+          </div>
+
+          <div class="highlight-box">
+            <div>
+              <h4>📗 Glossary of 201 Key Terms</h4>
+              <p>201 structured definitions and exam-focused explanations spanning all 42 domains—clarifying rules, distinctions, formula conditions, and reasoning steps for rapid conceptual recall.</p>
+            </div>
+            <div class="highlight-actions">
+              <button type="button" class="btn-mini btn-view" onclick="openPdfModal('glossary')">👁 Display PDF</button>
+              <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('glossary')">⬇ Download PDF</button>
+            </div>
+          </div>
+
+          <div class="highlight-box">
+            <div>
+              <h4>📙 Tricks &amp; Tips Strategy Guide</h4>
+              <p>12 Universal Exam Strategies (Three-Pass Method, Skip Decision, Negative Marking W/(R+W), Option Elimination, Accuracy Check), 42-domain solving routines, and the High-Score Routine.</p>
+            </div>
+            <div class="highlight-actions">
+              <button type="button" class="btn-mini btn-view" onclick="openPdfModal('tips')">👁 Display PDF</button>
+              <button type="button" class="btn-mini btn-dl" onclick="downloadFrozenPdf('tips')">⬇ Download PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <button type="button" class="btn-primary" onclick="goToScreen('screen-02')">
+            Proceed to Student Profile (Screen-02) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCREEN-02: STUDENT PROFILE & MANUAL ATTEMPT INITIALIZATION
+         ======================================================================= -->
+    <section id="screen-02" class="screen">
+      <div class="pink-title-banner">Student Profile</div>
+
+      <div class="card-panel">
+        <!-- Manual Attempt Initialization Gate (NO AUTO-INITIALIZATION) -->
+        <div id="attemptInitBox" class="attempt-init-box">
+          <div>
+            <div style="font-weight:900; font-size:1rem; color:#78350F;" id="attemptStatusText">
+              ⚠ Attempt: Not Initialized — Manual User Initialization Required
+            </div>
+            <div style="font-size:0.84rem; color:#451A03; margin-top:2px;">
+              Rule: Auto-initialization is disabled. Click the button to manually initialize <strong>Attempt = 0</strong> before starting the quiz.
+            </div>
+          </div>
+          <button type="button" class="btn-warning" id="btnInitAttempt" onclick="manualInitAttempt()">
+            🔄 Initialize Attempt = 0 (Manual User Initialization)
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <!-- Full Name (Auto Uppercase) -->
+          <div class="form-group">
+            <label class="form-label" for="studentNameInput">Enter Full Name of the Student (Auto-UPPERCASE) *</label>
+            <input type="text" id="studentNameInput" class="text-input" placeholder="E.G., AARAV SHARMA" oninput="this.value = this.value.toUpperCase()" />
+          </div>
+
+          <!-- Gender Toggle -->
+          <div class="form-group">
+            <span class="form-label">Gender *</span>
+            <div class="toggle-group" id="genderToggleGroup">
+              <button type="button" class="toggle-btn" data-val="Male" onclick="selectGender('Male')">Male</button>
+              <button type="button" class="toggle-btn" data-val="Female" onclick="selectGender('Female')">Female</button>
+            </div>
+          </div>
+
+          <!-- Branch (18 Branches in Strict Dictionary Order) -->
+          <div class="form-group full-width">
+            <span class="form-label">Branch (Select Exactly One — Arranged in Dictionary Order) *</span>
+            <div class="radio-grid-branches" id="branchRadioGrid">
+              <!-- Populated dynamically in strict alphabetical order -->
+            </div>
+          </div>
+
+          <!-- Class Radio -->
+          <div class="form-group">
+            <span class="form-label">Class (Single Selection) *</span>
+            <div class="toggle-group" id="classRadioGroup" style="flex-direction:column; gap:8px;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Semester (Class-Linked Toggle) -->
+          <div class="form-group">
+            <span class="form-label">Semester (Class-Linked Toggle) *</span>
+            <div class="toggle-group" id="semesterToggleGroup">
+              <div style="font-size:0.88rem; color:#64748B; padding:10px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; width:100%;">
+                Select a Class first to unlock linked Semesters.
+              </div>
+            </div>
+          </div>
+
+          <!-- PRN Input + Entry Button -->
+          <div class="form-group full-width">
+            <label class="form-label" for="prnInput">PRN (Permanent Registration Number) *</label>
+            <div class="prn-row">
+              <input type="text" id="prnInput" class="text-input" placeholder="Enter Student PRN (e.g., JSPM2026UG00123)" oninput="this.value = this.value.toUpperCase()" />
+              <button type="button" class="btn-secondary" id="btnConfirmPrn" onclick="confirmPrn()">
+                ✅ Enter / Confirm PRN
+              </button>
+            </div>
+            <div id="prnStatusMsg" style="font-size:0.82rem; font-weight:700; color:#475569;"></div>
+          </div>
+        </div>
+
+        <div id="profileErrorMsg" style="color:#DC2626; font-weight:800; margin-top:14px; font-size:0.9rem;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-top:24px; padding-top:18px; border-top:2px solid #E2E8F0;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="goToScreen('screen-01')">← Back to Screen-01</button>
+            <button type="button" class="btn-success" onclick="saveProfileOnly()">💾 Save Profile to MyFile.xlsx</button>
+          </div>
+          <button type="button" class="btn-primary" id="btnStartQuiz" onclick="handleStartQuiz()">
+            🚀 Start The Quiz (Attempt = Attempt + 1) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCREEN-03: INTERACTIVE QUIZ ENGINE
+         ======================================================================= -->
+    <section id="screen-03" class="screen">
+      <!-- Top Row: PRN | Student Name | Gender | Branch | Class | Semester | Attempt -->
+      <div class="profile-strip" id="quizProfileStrip"></div>
+
+      <!-- Real-Time Time Metrics Panel -->
+      <div class="time-metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">System Day &amp; Date</div>
+          <div class="metric-value" id="metricSysDate">--</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">System Time</div>
+          <div class="metric-value" id="metricSysTime">--</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Time to Start the Quiz</div>
+          <div class="metric-value" id="metricStartTime">Pending Size</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Response Time (Current MCQ)</div>
+          <div class="metric-value resp-green" id="metricRespTime">0 sec</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Expected Time (MCQ)</div>
+          <div class="metric-value" id="metricExpTime">-- sec</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Max Time Allowed</div>
+          <div class="metric-value" id="metricMaxTime">55 Seconds (Default)</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Total Time Lapse</div>
+          <div class="metric-value" id="metricTotalLapse">0 sec</div>
+        </div>
+      </div>
+
+      <!-- Quiz Size Selection Card (Shown before N is chosen) -->
+      <div id="quizSizeCard" class="card-panel quiz-size-selector">
+        <h2 style="color:#2E0854; font-size:1.5rem; font-weight:900; margin-bottom:8px;">
+          Select MCQ Quiz Size (N)
+        </h2>
+        <p style="color:#475569; margin-bottom:20px; font-size:0.95rem;">
+          Questions are randomized distinctly across non-overlapping Broad Domains and Subdomains from the 42-Domain Master Syllabus.
+        </p>
+        <div style="display:flex; justify-content:center; gap:18px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" style="min-width:190px; font-size:1.12rem;" onclick="beginQuizWithSize(10)">
+            🎯 Quiz Size N = 10 MCQs
+          </button>
+          <button type="button" class="btn-primary" style="min-width:190px; font-size:1.12rem;" onclick="beginQuizWithSize(20)">
+            🏆 Quiz Size N = 20 MCQs
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quizActiveCard" class="card-panel" style="display:none;">
+        <div class="timer-bar-wrap">
+          <div class="timer-bar-fill" id="timerBarFill"></div>
+        </div>
+
+        <div class="domain-badges">
+          <span class="badge-broad" id="qBroadDomain">Broad Domain</span>
+          <span class="badge-sub" id="qSubDomain">Sub Domain</span>
+          <span class="badge-counter" id="qCounterBadge">Q 1 / 10 | Score: 0</span>
+        </div>
+
+        <div class="mcq-statement" id="qStatement">Question text...</div>
+
+        <div class="options-grid" id="qOptionsGrid"></div>
+
+        <div class="instant-tip-box" id="instantTipBox"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="btn-secondary" id="btnSkipQ" onclick="skipCurrentQuestion()">
+            ⏭ Skip Question
+          </button>
+          <button type="button" class="btn-primary" id="btnNextQ" onclick="nextQuestion()" style="display:none;">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCREEN-09: DETAILED ASSESSMENT REPORT
+         ======================================================================= -->
+    <section id="screen-09" class="screen">
+      <div class="pink-title-banner">Detailed Assessment Report</div>
+
+      <div class="card-panel">
+        <!-- Student Profile Summary -->
+        <div class="profile-strip" id="reportProfileStrip" style="margin-bottom:18px;"></div>
+
+        <!-- Executive Score & Time Hero -->
+        <div class="score-hero" id="reportScoreHero"></div>
+
+        <!-- Performance & Assessment-Linked SWOC Analysis (EXACTLY 5 Points per Trait) -->
+        <h3 style="color:#2E0854; font-size:1.3rem; font-weight:900; margin-top:10px;">
+          📊 Performance-Linked SWOC Analysis (5 Points per Trait)
+        </h3>
+        <div class="swoc-grid" id="reportSwocGrid"></div>
+
+        <!-- Question-by-Question Audit Table -->
+        <h3 style="color:#2E0854; font-size:1.3rem; font-weight:900; margin-top:16px;">
+          📝 Question-by-Question Audit &amp; Domain Tricks/Tips
+        </h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Q#</th>
+                <th>Broad &amp; Sub Domain</th>
+                <th>Question &amp; Four Choices</th>
+                <th>Your Choice</th>
+                <th>Correct Answer</th>
+                <th>Time (Resp / Exp)</th>
+                <th>Score</th>
+                <th>Tricks &amp; Tips</th>
+              </tr>
+            </thead>
+            <tbody id="reportAuditBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Performance-Linked Next Week (7-Day) Preparation Plan -->
+        <h3 style="color:#2E0854; font-size:1.3rem; font-weight:900; margin-top:16px;">
+          📅 Next Week (7-Day) Score-Linked Preparation Plan
+        </h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Target Broad Domain &amp; Subdomains</th>
+                <th>Recommended Practice Focus</th>
+                <th>Expected Minutes / Day</th>
+              </tr>
+            </thead>
+            <tbody id="reportWeeklyPlanBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Export, Email, WhatsApp & Excel Controls -->
+        <h3 style="color:#2E0854; font-size:1.25rem; font-weight:900; margin-top:18px;">
+          📤 Export, Share &amp; Save Assessment Report
+        </h3>
+        <div class="share-grid">
+          <!-- PDF Download -->
+          <div class="share-box">
+            <h4 style="color:#2E0854; font-weight:800;">📄 Save PDF Assessment Report</h4>
+            <p style="font-size:0.84rem; color:#475569;">Generate and download the complete multi-page PDF report with Profile, Metrics, 5x4 SWOC, Question Audit, and 7-Day Plan.</p>
+            <button type="button" class="btn-primary" onclick="generateAssessmentReportPdf()">
+              ⬇ Download Report PDF
+            </button>
+          </div>
+
+          <!-- Email Share -->
+          <div class="share-box">
+            <h4 style="color:#2E0854; font-weight:800;">📧 Send Report via Email</h4>
+            <input type="email" id="reportEmailInput" class="text-input" placeholder="Enter the Email Address" />
+            <button type="button" class="btn-success" onclick="saveAndSendEmail()">
+              ✉ Save Email &amp; Send Report
+            </button>
+          </div>
+
+          <!-- WhatsApp Share -->
+          <div class="share-box">
+            <h4 style="color:#2E0854; font-weight:800;">💬 Send PDF Report via WhatsApp</h4>
+            <input type="text" id="reportMobileInput" class="text-input" maxlength="10" placeholder="Enter 10-Digit Mobile Number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10)" />
+            <button type="button" class="btn-success" style="background:linear-gradient(135deg,#059669,#10B981);" onclick="saveAndSendWhatsApp()">
+              📱 Save Number &amp; Send via WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-top:26px; padding-top:18px; border-top:2px solid #E2E8F0;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-success" onclick="downloadMyFileXlsx()">📊 Download MyFile.xlsx</button>
+            <button type="button" class="btn-secondary" onclick="startAnotherAttempt()">🔄 Take Another Attempt (Screen-02)</button>
+          </div>
+          <button type="button" class="btn-primary" onclick="goToScreen('screen-10')">
+            Proceed to Gratitude &amp; Feedback (Screen-10) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SCREEN-10: GRATITUDE & FEEDBACK
+         ======================================================================= -->
+    <section id="screen-10" class="screen">
+      <div class="gratitude-card">
+        <div style="font-size:2.6rem; margin-bottom:6px;">🙏</div>
+        <h1 class="gratitude-title">Heartfelt Gratitude &amp; Best Wishes</h1>
+        <div class="gratitude-body">
+          <p style="margin-bottom:14px;">
+            We extend our deepest and most sincere gratitude to you, dear scholar of <strong>JSPM University Pune</strong>, for dedicating your valuable time, intellect, and perseverance to this <em>AI-Assisted Interactive Module for Aptitude and Logical Reasoning Self Preparation</em>. True mastery in competitive, entrance, and campus recruitment examinations is forged not by chance, but through disciplined self-assessment, reflective error analysis, and consistent daily practice.
+          </p>
+          <p>
+            We also express our profound reverence to the visionary <strong>Advisory Board</strong> and our esteemed mentors—<strong>Dr. Anjali Upadhye</strong>, <strong>Prof. Madhukar Kasture</strong>, and <strong>Dr. Mallikarjun Shrigan</strong>—whose unwavering academic leadership and pedagogical insight made this self-preparation initiative possible. May the analytical clarity, speed, and confidence you cultivate here illuminate your academic journey and propel you toward extraordinary professional milestones.
+          </p>
+        </div>
+
+        <div class="appeal-box">
+          Submit your "Comments, views, opinions, suggestions, appreciations for the improvement in next version" via email :
+          <a href="mailto:madhukar.kasture@jspmuni.ac.in" style="color:#2E0854; text-decoration:underline; font-weight:900;">madhukar.kasture@jspmuni.ac.in</a>
+        </div>
+
+        <div style="text-align:left; max-width:680px; margin:0 auto 22px;">
+          <label class="form-label" for="feedbackComposer">Write Your Feedback / Suggestions (Optional):</label>
+          <textarea id="feedbackComposer" rows="4" class="text-input" style="margin-top:6px; font-weight:500;" placeholder="Share your comments, views, opinions, suggestions, or appreciations for the next version..."></textarea>
+          <div style="margin-top:10px; text-align:right;">
+            <button type="button" class="btn-primary" onclick="sendFeedbackEmail()">
+              ✉ Send Feedback to madhukar.kasture@jspmuni.ac.in
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding-top:16px; border-top:2px solid #E2E8F0;">
+          <button type="button" class="btn-secondary" onclick="generateAssessmentReportPdf()">📄 Download Assessment Report PDF</button>
+          <button type="button" class="btn-success" onclick="downloadMyFileXlsx()">📊 Download MyFile.xlsx</button>
+          <button type="button" class="btn-secondary" onclick="goToScreen('screen-01')">🏠 Return to Opening Screen-01</button>
+          <button type="button" class="btn-primary" onclick="startAnotherAttempt()">🔄 Start New Quiz Attempt</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FROZEN 3-PDF INTERACTIVE MODAL VIEWER
+       ========================================================================= -->
+  <div id="pdfModalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closePdfModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="pdfModalTitle" style="font-size:1.15rem; font-weight:900;">Document Viewer</h3>
+          <div id="pdfModalSubtitle" style="font-size:0.78rem; color:#E2E8F0;">Frozen Reference PDF — JSPM University Pune</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-mini btn-dl" id="pdfModalDownloadBtn">⬇ Download PDF</button>
+          <button type="button" class="btn-mini" style="background:#EF4444; color:#FFF;" onclick="closePdfModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-controls">
+        <input type="text" id="pdfSearchInput" class="text-input" style="max-width:340px; padding:8px 12px; font-size:0.88rem;" placeholder="Search keywords, domains, or terms..." oninput="renderPdfModalContent()" />
+        <select id="pdfSectionFilter" class="text-input" style="max-width:260px; padding:8px 12px; font-size:0.88rem;" onchange="renderPdfModalContent()">
+          <option value="ALL">All Sections (A to F)</option>
+          <option value="A">Section A: Quantitative &amp; Numerical</option>
+          <option value="B">Section B: Verbal &amp; Analytical</option>
+          <option value="C">Section C: Non-Verbal &amp; Spatial</option>
+          <option value="D">Section D: Verbal Ability &amp; Language</option>
+          <option value="E">Section E: General, Scientific &amp; Academic</option>
+          <option value="F">Section F: Recruitment &amp; Occupational</option>
+        </select>
+      </div>
+      <div class="modal-body" id="pdfModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       ========================================================================= -->
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. FROZEN REFERENCE DATA (ALL 3 PDFs)
+       ========================================================================= */
+    const MASTER_SYLLABUS = [
+      // Section A
+      { no: 1, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Number System and Numerical Fundamentals (Core)", sub: "Natural numbers, whole numbers, integers, rational and irrational numbers, real numbers, prime and composite numbers, divisibility rules, factors and multiples, HCF and LCM, remainder concepts, unit digit, simplification, approximation, BODMAS, surds and indices." },
+      { no: 2, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Basic Arithmetic (Core)", sub: "Addition, subtraction, multiplication, division, fractions, decimals, recurring decimals, percentages, averages, weighted averages, square roots, cube roots, approximation and estimation." },
+      { no: 3, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Ratio, Proportion and Variation (Core)", sub: "Ratio and proportion, continued proportion, direct variation, inverse variation, joint variation, partnership, mixture and alligation, sharing in a given ratio." },
+      { no: 4, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Commercial and Financial Arithmetic (Core)", sub: "Profit and loss, cost price and selling price, marked price, discount, successive discounts, simple interest, compound interest, depreciation, instalments, taxation, commission and basic financial calculations." },
+      { no: 5, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Time, Work and Wages (Core)", sub: "Work efficiency, work rates, combined work, alternate working, pipes and cisterns, wages and proportional work, work completion and resource allocation." },
+      { no: 6, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Time, Speed and Distance (Core)", sub: "Speed, distance and time, average speed, relative speed, trains, boats and streams, races, circular tracks, meeting and overtaking problems." },
+      { no: 7, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Algebraic Aptitude (Core)", sub: "Algebraic expressions, identities, factorisation, linear equations, simultaneous equations, quadratic equations, inequalities, exponents, logarithms, polynomials, sequences and elementary functions." },
+      { no: 8, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Geometry (Core)", sub: "Lines and angles, parallel lines, triangles, quadrilaterals, polygons, circles, chords, tangents, congruence, similarity, geometric properties and coordinate geometry." },
+      { no: 9, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Mensuration (Core)", sub: "Perimeter, area, surface area and volume of two-dimensional and three-dimensional figures; triangles, quadrilaterals, circles, cubes, cuboids, cylinders, cones, spheres, hemispheres and composite figures." },
+      { no: 10, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Modern Mathematics (Extended)", sub: "Set theory, set operations, Venn diagrams, Cartesian products, relations, functions, permutations, combinations, fundamental counting principle, binomial expansion, mathematical logic and elementary combinatorics." },
+      { no: 11, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Probability and Statistical Aptitude (Core)", sub: "Basic probability, complementary events, mutually exclusive events, independent events, conditional probability, expectation, data summaries, mean, median, mode, range, variance, standard deviation, quartiles, percentiles and interpretation of statistical summaries." },
+      { no: 12, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Quantitative Data Interpretation (Core)", sub: "Tables, frequency distributions, bar diagrams, multiple bar diagrams, pie charts, line graphs, histograms, frequency polygons, cumulative frequency curves, mixed graphs, caselets, dashboards, percentage-based comparisons and trend interpretation." },
+      { no: 13, sec: "A", secName: "A. QUANTITATIVE AND NUMERICAL APTITUDE", domain: "Quantitative Comparison and Data Sufficiency (Core)", sub: "Comparison of quantities, statement-based numerical sufficiency, identifying relevant information, elimination of redundant information, determining whether given data are sufficient, estimation and quantitative decision-making." },
+      // Section B
+      { no: 14, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Number Series and Pattern Recognition (Core)", sub: "Number series, missing terms, wrong terms, arithmetic patterns, geometric patterns, alternating series, mixed-operation series, squares, cubes, primes, Fibonacci-type patterns and numerical sequences." },
+      { no: 15, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Alphabetical and Alphanumeric Reasoning (Core)", sub: "Alphabet series, letter positions, letter-number combinations, alphanumeric sequences, symbol patterns, position-based problems, arrangements and missing elements." },
+      { no: 16, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Analogy and Classification (Core)", sub: "Word analogy, numerical analogy, letter analogy, semantic relationships, functional relationships, classification, odd-one-out, similarities and dissimilarities." },
+      { no: 17, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Coding and Decoding (Core)", sub: "Letter coding, number coding, substitution coding, symbol coding, positional coding, pattern-based coding, matrix coding and mixed coding." },
+      { no: 18, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Blood Relations and Family Relationships (Core)", sub: "Direct relationships, coded relationships, generation-based problems, family trees, relational puzzles and identification of family connections." },
+      { no: 19, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Direction, Distance and Spatial Orientation (Core)", sub: "Cardinal directions, relative directions, turns and rotations, distance calculation, shortest paths, direction-based puzzles, orientation and position identification." },
+      { no: 20, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Ordering, Ranking and Sequencing (Core)", sub: "Linear arrangements, circular arrangements, ranking, position and order, comparison-based ordering, scheduling, sequencing, height and age comparisons." },
+      { no: 21, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Syllogisms and Deductive Reasoning (Core)", sub: "Categorical propositions, universal and particular statements, Venn diagram method, logical conclusions, possibility cases, deductive inference and validity of arguments." },
+      { no: 22, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Logical Puzzles and Constraint-Based Reasoning (Core)", sub: "Seating arrangements, linear and circular puzzles, grouping, selection, distribution, assignment, scheduling, floor-based puzzles, distribution constraints and multiple-condition problems." },
+      { no: 23, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Statement-Based Reasoning (Core)", sub: "Statement and conclusion, statement and assumption, statement and argument, statement and inference, cause and effect, course of action, assertion and reason, strengthen and weaken arguments." },
+      { no: 24, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Critical and Evaluative Reasoning (Core)", sub: "Evaluating arguments, identifying assumptions, detecting logical fallacies, evidence assessment, fact versus opinion, inference, consistency, contradiction, reasoning errors and drawing justified conclusions." },
+      { no: 25, sec: "B", secName: "B. VERBAL AND ANALYTICAL REASONING", domain: "Decision-Making and Problem-Solving Aptitude (Core)", sub: "Decision-making, prioritisation, selection of alternatives, resource allocation, problem identification, identifying constraints, risk evaluation, logical choices and multi-stage problem-solving." },
+      // Section C
+      { no: 26, sec: "C", secName: "C. NON-VERBAL, FIGURAL AND SPATIAL REASONING", domain: "Non-Verbal and Figural Reasoning (Core)", sub: "Figure series, figure analogy, figure classification, missing figures, pattern completion, mirror images, water images, embedded figures, figure matrices, paper folding and paper cutting." },
+      { no: 27, sec: "C", secName: "C. NON-VERBAL, FIGURAL AND SPATIAL REASONING", domain: "Spatial Visualisation and Orientation (Core)", sub: "Mental rotation, two-dimensional and three-dimensional visualisation, cube and dice problems, nets of solids, surface counting, views of objects, spatial relationships, map-based reasoning and object transformations." },
+      { no: 28, sec: "C", secName: "C. NON-VERBAL, FIGURAL AND SPATIAL REASONING", domain: "Visual and Symbolic Reasoning (Core)", sub: "Symbol sequences, matrix reasoning, abstract patterns, diagrammatic reasoning, visual classification, symbol substitution, graphical relationships and rule identification." },
+      // Section D
+      { no: 29, sec: "D", secName: "D. VERBAL ABILITY AND LANGUAGE APTITUDE", domain: "Reading Comprehension (Core)", sub: "Passage comprehension, main idea, central theme, supporting details, factual questions, inference, tone, author's purpose, vocabulary in context, paragraph interpretation and critical reading." },
+      { no: 30, sec: "D", secName: "D. VERBAL ABILITY AND LANGUAGE APTITUDE", domain: "Vocabulary and Word Usage (Core)", sub: "Synonyms, antonyms, homonyms, homophones, one-word substitution, idioms, phrases, collocations, contextual vocabulary, commonly confused words and word analogies." },
+      { no: 31, sec: "D", secName: "D. VERBAL ABILITY AND LANGUAGE APTITUDE", domain: "Grammar and Sentence Structure (Core)", sub: "Parts of speech, articles, prepositions, conjunctions, tenses, subject-verb agreement, active and passive voice, direct and indirect speech, modifiers, clauses, phrases, punctuation and common grammatical errors." },
+      { no: 32, sec: "D", secName: "D. VERBAL ABILITY AND LANGUAGE APTITUDE", domain: "Verbal Expression and Comprehension (Core)", sub: "Sentence completion, sentence correction, sentence improvement, para-jumbles, paragraph completion, cloze tests, coherent paragraph formation, sentence rearrangement and verbal reasoning." },
+      { no: 33, sec: "D", secName: "D. VERBAL ABILITY AND LANGUAGE APTITUDE", domain: "Language-Based Communication Aptitude (Extended)", sub: "Functional communication, interpretation of written instructions, professional correspondence, comprehension of notices and reports, clarity of expression, contextual language use and communication effectiveness." },
+      // Section E
+      { no: 34, sec: "E", secName: "E. GENERAL, SCIENTIFIC AND ACADEMIC APTITUDE", domain: "Scientific and Mathematical Reasoning (Extended)", sub: "Scientific interpretation, identification of variables, hypothesis-based reasoning, experimental logic, cause-and-effect relationships, interpretation of observations, measurement concepts and evidence-based conclusions." },
+      { no: 35, sec: "E", secName: "E. GENERAL, SCIENTIFIC AND ACADEMIC APTITUDE", domain: "Research and Academic Aptitude (Extended)", sub: "Research problem identification, objectives and hypotheses, research design fundamentals, variables and measurement, sampling concepts, data interpretation, elementary research methods, source evaluation and research ethics." },
+      { no: 36, sec: "E", secName: "E. GENERAL, SCIENTIFIC AND ACADEMIC APTITUDE", domain: "Information and Data Literacy (Extended)", sub: "Evaluating information, interpreting numerical claims, identifying misleading graphs, assessing source reliability, distinguishing correlation from causation, evaluating evidence and identifying unsupported conclusions." },
+      // Section F
+      { no: 37, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Clerical and Administrative Aptitude (Extended)", sub: "Speed and accuracy, data checking, proofreading, record classification, alphabetic and numeric filing, tabulation, form verification, comparison of records and error detection." },
+      { no: 38, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Mechanical and Technical Aptitude (Extended)", sub: "Basic mechanical principles, levers, pulleys, gears, motion, force, pressure, simple machines, mechanical comprehension, electrical fundamentals and interpretation of technical diagrams." },
+      { no: 39, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Computer and Digital Aptitude (Extended)", sub: "Computer fundamentals, hardware and software, operating systems, file management, internet fundamentals, digital communication, spreadsheets, databases, information security and basic digital problem-solving." },
+      { no: 40, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Situational Judgement and Workplace Reasoning (Extended)", sub: "Workplace scenarios, professional judgement, teamwork, conflict resolution, ethical decisions, accountability, prioritisation, time management, responsibility and response to organisational situations." },
+      { no: 41, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Attention, Concentration and Accuracy (Extended)", sub: "Visual scanning, comparison of symbols and numbers, proofreading, error identification, concentration, memory-based tasks, sustained attention, short-term recall and speed-accuracy assessment." },
+      { no: 42, sec: "F", secName: "F. RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE", domain: "Occupational and Domain-Specific Aptitude (Extended)", sub: "Mechanical aptitude, spatial aptitude, numerical aptitude, technical comprehension, diagnostic reasoning, service aptitude, customer-handling scenarios and other abilities relevant to the specified post or profession." }
+    ];
+
+    const EXAM_DESIGN_GUIDANCE = [
+      { cat: "UG Entrance Examinations", rec: "Numerical fundamentals, arithmetic, basic algebra, geometry, data interpretation, verbal ability, analytical reasoning and non-verbal reasoning." },
+      { cat: "PG Entrance Examinations", rec: "Quantitative aptitude, advanced analytical reasoning, data interpretation, probability and statistics, critical reasoning and research aptitude where relevant." },
+      { cat: "General Recruitment Examinations", rec: "Numerical aptitude, arithmetic, data interpretation, verbal reasoning, logical reasoning, decision-making and clerical aptitude where relevant." },
+      { cat: "Technical Recruitment Examinations", rec: "Quantitative aptitude, analytical reasoning, spatial reasoning, mechanical or technical aptitude and computer aptitude where relevant." },
+      { cat: "Academic and Research Screening", rec: "Quantitative and statistical reasoning, research aptitude, scientific reasoning, critical evaluation and data interpretation." }
+    ];
+
+    const UNIVERSAL_STRATEGIES = [
+      { s: "Before the test", g: "Read the marking scheme, section rules, calculator policy and navigation rules. Note whether unanswered questions carry zero, whether wrong answers attract a penalty, and whether questions can be revisited." },
+      { s: "Calculate a working time budget", g: "Let usable time be T and question count be N. T/N is only an average planning benchmark, not a fixed time limit for every item. Use mock-test data to set separate targets for short, medium and long questions." },
+      { s: "Three-pass method", g: "Pass 1: answer familiar, low-computation questions. Pass 2: solve questions requiring one or two steps. Pass 3: return to difficult, lengthy or marked questions. Do not let one puzzle consume the time needed for several solvable items." },
+      { s: "Skip decision", g: "If no valid route is visible after a brief diagnostic read, mark the question and move on. Return only when the expected score and remaining time justify it. A skip is a time-allocation decision, not a failure." },
+      { s: "Negative-marking decision", g: "If a correct answer earns R and a wrong answer loses W, a guess has positive expected value only when the probability of being correct exceeds W/(R+W), assuming an unanswered item scores zero." },
+      { s: "Option elimination", g: "Eliminate options that violate units, sign, magnitude, parity, range or stated conditions. Never choose merely because an option looks familiar; after elimination, verify the remaining candidate." },
+      { s: "Estimation and exact calculation", g: "Estimate first to detect implausible answers. Use exact arithmetic when options are close, the question asks for precision, or approximation could change the choice." },
+      { s: "Accuracy check", g: "Before submitting, reread what is asked, check units and denominator, verify sign and boundary conditions, and ensure the selected option answers the question rather than an intermediate result." },
+      { s: "Scratch-work discipline", g: "Write variables with units, keep one equation per line, label diagrams and avoid mental tracking of many conditions. Neat minimal working is usually faster than repeated recalculation." },
+      { s: "Practice and review", g: "Use timed sectional tests and full mocks. Maintain an error log classifying mistakes as concept gap, misread, calculation, time pressure or guess; practise the cause, not just the same question." },
+      { s: "Adaptive time allocation", g: "Prioritise questions by likely marks, confidence and expected time. Adjust section order only if the examination interface and instructions permit it." },
+      { s: "Final minutes", g: "Avoid starting a long new problem. Check unanswered flagged items, accidental omissions and answer transfers. Do not change a correct response without a specific reason." }
+    ];
+
+    const HIGH_SCORE_ROUTINE = [
+      "Build a personal formula-and-pattern sheet: Record high-frequency formulas, conversions, divisibility tests, geometry relations and reasoning patterns with one example and one common trap.",
+      "Use a deliberate practice cycle: Learn the method untimed, solve a small set accurately, then practise under a time limit. Increase speed only after stable accuracy is reached.",
+      "Measure more than raw score: Track accuracy, average time, attempted questions, avoidable errors and performance by domain.",
+      "Use error analysis: For each wrong answer, write what clue was missed, what incorrect assumption was made, the correct method, and the quick check that catches it.",
+      "Avoid unreliable shortcuts: Do not use guessed patterns, arbitrary option tricks, or approximations outside their valid range.",
+      "Simulate actual test conditions: Practise with the same duration, section order, interface constraints, and marking scheme.",
+      "Protect accuracy under pressure: Read qualifiers such as not, except, at least, at most, only, approximately and nearest."
+    ];
+
+    // Representative comprehensive glossary entries across all 42 domains (Sections A–F)
+    const GLOSSARY_TERMS = [
+      { id: 1, sec: "A", domain: "1. Number System", term: "Natural number", def: "A counting number used to describe the size of a non-empty collection, commonly 1, 2, 3, and so on." },
+      { id: 4, sec: "A", domain: "1. Number System", term: "Prime and composite numbers", def: "A prime number is an integer greater than 1 with exactly two positive factors, 1 and itself. 1 is neither prime nor composite." },
+      { id: 6, sec: "A", domain: "1. Number System", term: "HCF and LCM", def: "HCF is the greatest positive integer dividing each given integer; LCM is the smallest positive integer that is a multiple of all of them." },
+      { id: 9, sec: "A", domain: "2. Basic Arithmetic", term: "Percentage", def: "A ratio expressed per hundred. Percentage change is always measured relative to the original or reference value." },
+      { id: 10, sec: "A", domain: "2. Basic Arithmetic", term: "Average (arithmetic mean)", def: "Sum of all observations divided by the number of observations; describes a central value." },
+      { id: 12, sec: "A", domain: "3. Ratio & Proportion", term: "Ratio & Proportion", def: "A ratio compares two quantities by division (a:b) in compatible units. A proportion states two ratios are equal (a:b = c:d)." },
+      { id: 16, sec: "A", domain: "3. Ratio & Proportion", term: "Mixture and alligation", def: "Alligation is a weighted-average shortcut for determining the mixing ratio needed to obtain a specified average value." },
+      { id: 19, sec: "A", domain: "4. Commercial Arithmetic", term: "Profit and loss", def: "Profit occurs when SP > CP; loss when SP < CP. Profit/loss percentage is normally calculated on Cost Price." },
+      { id: 21, sec: "A", domain: "4. Commercial Arithmetic", term: "Simple and compound interest", def: "Simple interest is calculated on original principal; compound interest updates the principal each compounding period." },
+      { id: 23, sec: "A", domain: "5. Time, Work & Wages", term: "Work rate", def: "Fraction of a task completed per unit of time. If a task takes t units, the constant work rate is 1/t per unit." },
+      { id: 29, sec: "A", domain: "6. Time, Speed & Distance", term: "Average speed", def: "Total distance travelled divided by total time taken—not the arithmetic mean of speeds unless travel times are equal." },
+      { id: 30, sec: "A", domain: "6. Time, Speed & Distance", term: "Relative speed", def: "Rate at which distance between two moving objects changes. Subtract for same direction; add for opposite directions." },
+      { id: 35, sec: "A", domain: "7. Algebraic Aptitude", term: "Quadratic equation", def: "Equation of form ax² + bx + c = 0 (a ≠ 0), solved by factorisation, completing the square, or quadratic formula." },
+      { id: 40, sec: "A", domain: "8. Geometry", term: "Polygon", def: "Closed plane figure formed by straight line segments. Sum of interior angles of an n-sided polygon is (n - 2) × 180°." },
+      { id: 43, sec: "A", domain: "9. Mensuration", term: "Surface area and volume", def: "Surface area is total outer surface area (square units); volume measures space occupied (cubic units)." },
+      { id: 50, sec: "A", domain: "10. Modern Mathematics", term: "Permutation and combination", def: "Permutation counts arrangements where order matters (nPr); combination counts selections where order does not matter (nCr)." },
+      { id: 53, sec: "A", domain: "11. Probability & Statistics", term: "Mutually exclusive vs Independent", def: "Mutually exclusive events cannot occur together (empty intersection). Independent events do not affect each other's probability." },
+      { id: 59, sec: "A", domain: "12. Quantitative DI", term: "Pie chart", def: "Displays parts of a whole as sectors whose angles (out of 360°) are proportional to category shares." },
+      { id: 64, sec: "A", domain: "13. Data Sufficiency", term: "Data sufficiency", def: "Asks whether supplied statements contain enough information to answer a question uniquely—without necessarily computing the value." },
+      { id: 68, sec: "B", domain: "14. Number Series", term: "Arithmetic & Geometric progression", def: "In AP consecutive terms differ by a constant; in GP consecutive non-zero terms have a constant ratio." },
+      { id: 72, sec: "B", domain: "15. Alphanumeric Reasoning", term: "Alphabet position", def: "Assigns an ordinal number to each letter, commonly A=1 through Z=26 (or reverse Z=1 to A=26)." },
+      { id: 77, sec: "B", domain: "16. Analogy & Classification", term: "Analogy", def: "Identifies a precise semantic, functional, structural, or numerical relationship in one pair and applies it to another." },
+      { id: 84, sec: "B", domain: "17. Coding & Decoding", term: "Positional and shift code", def: "A shift code moves letters forward or backward by a specified number of alphabet places." },
+      { id: 88, sec: "B", domain: "18. Blood Relations", term: "Generation and family tree", def: "Diagrams family relationships across generations with clear gender markers to eliminate pronoun ambiguity." },
+      { id: 94, sec: "B", domain: "19. Direction & Distance", term: "Displacement vs Distance", def: "Distance is total path length; displacement is the straight-line vector from start to end." },
+      { id: 99, sec: "B", domain: "20. Ordering & Ranking", term: "Ranking and position", def: "For distinct ranks in a row: Total = Rank from top + Rank from bottom - 1." },
+      { id: 104, sec: "B", domain: "21. Syllogisms", term: "Syllogism", def: "Deductive argument where a conclusion is valid only if it follows necessarily in every Venn diagram satisfying the premises." },
+      { id: 108, sec: "B", domain: "22. Logical Puzzles", term: "Seating arrangement", def: "Places people in a line or circle under constraints while preserving facing direction, adjacency, and relative positions." },
+      { id: 113, sec: "B", domain: "23. Statement-Based Reasoning", term: "Assumption", def: "An unstated premise that must be accepted for an argument or proposal to hold logically." },
+      { id: 120, sec: "B", domain: "24. Critical Reasoning", term: "Logical fallacy", def: "A flaw in reasoning (e.g., ad hominem, false cause, false dilemma, hasty generalisation) that weakens an argument." },
+      { id: 124, sec: "B", domain: "25. Decision-Making", term: "Prioritisation", def: "Ranking tasks or alternatives explicitly by urgency, importance, impact, feasibility, and constraints." },
+      { id: 130, sec: "C", domain: "26. Non-Verbal Reasoning", term: "Mirror and water image", def: "Mirror image reverses left-right across a vertical line; water image reflects top-bottom across a horizontal line." },
+      { id: 135, sec: "C", domain: "27. Spatial Visualisation", term: "Cube and dice reasoning", def: "Tracks opposite and adjacent faces; rotations preserve adjacency and opposite-face relationships." },
+      { id: 138, sec: "C", domain: "28. Visual & Symbolic", term: "Matrix reasoning", def: "Places figures or symbols in rows/columns governed by consistent horizontal and vertical transformation rules." },
+      { id: 145, sec: "D", domain: "29. Reading Comprehension", term: "Inference", def: "A conclusion reasonably and necessarily supported by textual evidence, without introducing outside assumptions." },
+      { id: 150, sec: "D", domain: "30. Vocabulary", term: "One-word substitution", def: "Replaces a descriptive phrase with a single precise word conveying the same scope and meaning." },
+      { id: 155, sec: "D", domain: "31. Grammar", term: "Subject-verb agreement", def: "Requires the verb form to match the true grammatical subject in person and number, ignoring intervening phrases." },
+      { id: 160, sec: "D", domain: "32. Verbal Expression", term: "Para-jumble", def: "Reconstructs mixed sentences into a coherent paragraph using opening context, pronouns, chronology, and transitions." },
+      { id: 164, sec: "D", domain: "33. Communication Aptitude", term: "Written instruction", def: "Specifies required actions, audience, sequence, deadlines, and negative qualifiers (unless, except, only)." },
+      { id: 167, sec: "E", domain: "34. Scientific Reasoning", term: "Variable", def: "A quantity or characteristic taking different values: independent (manipulated), dependent (measured), or controlled." },
+      { id: 174, sec: "E", domain: "35. Research Aptitude", term: "Sampling and population", def: "Population is the full target group; sample is the observed subset whose selection determines representativeness." },
+      { id: 179, sec: "E", domain: "36. Information Literacy", term: "Correlation vs Causation", def: "Correlation is statistical association; causation means changing one variable produces change in another." },
+      { id: 182, sec: "F", domain: "37. Clerical Aptitude", term: "Proofreading", def: "Systematic checking of text or records for spelling, digit, punctuation, and transcription errors." },
+      { id: 186, sec: "F", domain: "38. Mechanical Aptitude", term: "Lever and pulley", def: "A lever turns about a fulcrum; pulleys change force direction or provide mechanical advantage." },
+      { id: 192, sec: "F", domain: "39. Computer Aptitude", term: "Information security", def: "Protects data and systems via least privilege, strong authentication, and phishing awareness." },
+      { id: 193, sec: "F", domain: "40. Situational Judgement", term: "Situational judgement", def: "Evaluates professional response to workplace scenarios balancing policy, safety, ethics, and accountability." },
+      { id: 198, sec: "F", domain: "41. Attention & Accuracy", term: "Speed-accuracy trade-off", def: "Tendency for faster responses to increase error risk unless fluency and systematic scanning support both." },
+      { id: 200, sec: "F", domain: "42. Occupational Aptitude", term: "Diagnostic reasoning", def: "Interprets symptoms and observations to rule out incompatible causes and select the next best investigative step." }
+    ];
+
+    /* =========================================================================
+       2. VERIFIED 60-QUESTION SYLLABUS-LINKED MCQ BANK (SECTIONS A TO F)
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // SECTION A: QUANTITATIVE AND NUMERICAL APTITUDE
+      { id: "Q01", sec: "A", broadDomain: "Number System and Numerical Fundamentals", subDomain: "HCF and LCM", question: "The HCF of two positive integers is 12 and their LCM is 180. If one of the numbers is 36, what is the other number?", options: ["48", "60", "72", "90"], correctIndex: 1, expectedTime: 25, trickTip: "Use the identity HCF × LCM = Product of the two numbers. Here, (12 × 180) / 36 = 60." },
+      { id: "Q02", sec: "A", broadDomain: "Number System and Numerical Fundamentals", subDomain: "Remainder concepts and unit digit", question: "What is the unit digit of 7^25?", options: ["1", "3", "7", "9"], correctIndex: 2, expectedTime: 25, trickTip: "Unit digits of powers of 7 repeat in a cycle of 4: (7, 9, 3, 1). Since 25 mod 4 = 1, the unit digit is 7^1 = 7." },
+      { id: "Q03", sec: "A", broadDomain: "Basic Arithmetic", subDomain: "Percentages", question: "If the price of a textbook increases by 25%, by what percentage must a student reduce consumption to keep total expenditure unchanged?", options: ["15%", "20%", "25%", "30%"], correctIndex: 1, expectedTime: 25, trickTip: "When price rises by x%, required reduction = [x / (100 + x)] × 100 = (25/125) × 100 = 20%." },
+      { id: "Q04", sec: "A", broadDomain: "Basic Arithmetic", subDomain: "Averages and weighted averages", question: "The average weight of 5 students is 52 kg. When a new student joins, the average becomes 54 kg. What is the weight of the new student?", options: ["60 kg", "62 kg", "64 kg", "66 kg"], correctIndex: 2, expectedTime: 25, trickTip: "Update the total: New weight = New Total (6 × 54 = 324) − Old Total (5 × 52 = 260) = 64 kg." },
+      { id: "Q05", sec: "A", broadDomain: "Ratio, Proportion and Variation", subDomain: "Partnership and sharing in a given ratio", question: "A and B invest ₹40,000 and ₹60,000 respectively for the same duration. If total profit is ₹25,000, what is B's share?", options: ["₹10,000", "₹12,500", "₹15,000", "₹18,000"], correctIndex: 2, expectedTime: 25, trickTip: "Profit ratio = Capital × Time = 40,000 : 60,000 = 2 : 3. B's share = (3/5) × 25,000 = ₹15,000." },
+      { id: "Q06", sec: "A", broadDomain: "Ratio, Proportion and Variation", subDomain: "Mixture and alligation", question: "In what ratio must tea at ₹200/kg be mixed with tea at ₹280/kg so that the mixture is worth ₹230/kg?", options: ["3 : 5", "5 : 3", "2 : 3", "3 : 2"], correctIndex: 1, expectedTime: 30, trickTip: "Use alligation cross-difference: (280 − 230) : (230 − 200) = 50 : 30 = 5 : 3." },
+      { id: "Q07", sec: "A", broadDomain: "Commercial and Financial Arithmetic", subDomain: "Marked price, discount and successive discounts", question: "Two successive discounts of 20% and 10% are equivalent to a single net discount of:", options: ["28%", "30%", "32%", "26%"], correctIndex: 0, expectedTime: 25, trickTip: "Use multiplicative factor (1 − 0.20)(1 − 0.10) = 0.8 × 0.9 = 0.72, which is a 28% net discount." },
+      { id: "Q08", sec: "A", broadDomain: "Commercial and Financial Arithmetic", subDomain: "Simple and compound interest", question: "What is the compound interest on ₹10,000 at 10% per annum for 2 years, compounded annually?", options: ["₹2,000", "₹2,050", "₹2,100", "₹2,200"], correctIndex: 2, expectedTime: 25, trickTip: "Amount = 10,000 × (1.1)^2 = ₹12,100. Compound Interest = 12,100 − 10,000 = ₹2,100." },
+      { id: "Q09", sec: "A", broadDomain: "Time, Work and Wages", subDomain: "Combined work and alternate working", question: "A can complete a project in 12 days and B can complete it in 24 days. Working together, in how many days will they finish it?", options: ["6 days", "8 days", "9 days", "10 days"], correctIndex: 1, expectedTime: 25, trickTip: "Add work rates: 1/12 + 1/24 = 3/24 = 1/8 per day. Hence, 8 days together." },
+      { id: "Q10", sec: "A", broadDomain: "Time, Work and Wages", subDomain: "Pipes and cisterns", question: "Pipe A fills a tank in 6 hours and Pipe B empties it in 12 hours. If both are opened together, how long will it take to fill the tank?", options: ["8 hours", "10 hours", "12 hours", "18 hours"], correctIndex: 2, expectedTime: 25, trickTip: "Treat filling as positive and emptying as negative: Net rate = 1/6 − 1/12 = 1/12, so 12 hours." },
+      { id: "Q11", sec: "A", broadDomain: "Time, Speed and Distance", subDomain: "Speed, distance, time and average speed", question: "A car travels from City P to City Q at 40 km/h and returns at 60 km/h. What is its average speed for the entire round trip?", options: ["48 km/h", "50 km/h", "52 km/h", "45 km/h"], correctIndex: 0, expectedTime: 25, trickTip: "For equal distances, Average Speed = 2xy/(x+y) = (2×40×60)/(40+60) = 48 km/h (never the simple mean 50)." },
+      { id: "Q12", sec: "A", broadDomain: "Time, Speed and Distance", subDomain: "Relative speed; trains", question: "A train 150 m long is running at 54 km/h. How many seconds will it take to pass a stationary electric pole?", options: ["8 sec", "10 sec", "12 sec", "15 sec"], correctIndex: 1, expectedTime: 25, trickTip: "Convert 54 km/h to m/s by multiplying by 5/18 → 15 m/s. Time = 150 / 15 = 10 seconds." },
+      { id: "Q13", sec: "A", broadDomain: "Time, Speed and Distance", subDomain: "Boats and streams", question: "A boat's speed downstream is 14 km/h and upstream is 8 km/h. What is the speed of the stream?", options: ["2 km/h", "3 km/h", "4 km/h", "6 km/h"], correctIndex: 1, expectedTime: 20, trickTip: "Stream speed = (Downstream − Upstream) / 2 = (14 − 8) / 2 = 3 km/h." },
+      { id: "Q14", sec: "A", broadDomain: "Algebraic Aptitude", subDomain: "Quadratic equations and inequalities", question: "What is the sum of the roots of the quadratic equation 2x² − 10x + 12 = 0?", options: ["3", "5", "6", "10"], correctIndex: 1, expectedTime: 20, trickTip: "For ax² + bx + c = 0, sum of roots = −b/a = −(−10)/2 = 5." },
+      { id: "Q15", sec: "A", broadDomain: "Geometry", subDomain: "Triangles, quadrilaterals and polygons", question: "What is the sum of all interior angles of a regular hexagon (6-sided polygon)?", options: ["540°", "600°", "720°", "900°"], correctIndex: 2, expectedTime: 20, trickTip: "Sum of interior angles of an n-sided polygon = (n − 2) × 180°. For n = 6, 4 × 180° = 720°." },
+      { id: "Q16", sec: "A", broadDomain: "Mensuration", subDomain: "Cubes, cuboids, cylinders, cones, spheres and hemispheres", question: "If the side of a cube is doubled, by what factor does its volume increase?", options: ["2 times", "4 times", "6 times", "8 times"], correctIndex: 3, expectedTime: 20, trickTip: "Volume of a cube is a³. Doubling a gives (2a)³ = 8a³, an 8-fold increase." },
+      { id: "Q17", sec: "A", broadDomain: "Modern Mathematics", subDomain: "Permutations, combinations and counting principle", question: "In how many ways can a committee of 2 students be chosen from a group of 6 students?", options: ["12", "15", "30", "36"], correctIndex: 1, expectedTime: 25, trickTip: "Order does not matter, so use combinations: 6C2 = (6 × 5) / 2 = 15." },
+      { id: "Q18", sec: "A", broadDomain: "Probability and Statistical Aptitude", subDomain: "Basic probability and complementary events", question: "A fair six-sided die is rolled once. What is the probability of NOT getting a 6?", options: ["1/6", "2/3", "5/6", "1/2"], correctIndex: 2, expectedTime: 20, trickTip: "Use complementary event rule: P(not 6) = 1 − P(6) = 1 − 1/6 = 5/6." },
+      { id: "Q19", sec: "A", broadDomain: "Probability and Statistical Aptitude", subDomain: "Mean, median, mode and data summaries", question: "Find the median of the dataset: 14, 9, 22, 11, 18.", options: ["11", "14", "18", "14.8"], correctIndex: 1, expectedTime: 20, trickTip: "Always sort the data first: 9, 11, 14, 18, 22. The middle (3rd) value is 14." },
+      { id: "Q20", sec: "A", broadDomain: "Quantitative Data Interpretation", subDomain: "Bar diagrams, pie charts and line graphs", question: "In a pie chart representing a ₹72,000 budget, a sector has a central angle of 90°. What amount does this sector represent?", options: ["₹12,000", "₹15,000", "₹18,000", "₹24,000"], correctIndex: 2, expectedTime: 25, trickTip: "Convert pie angle to share using 360°: (90/360) × 72,000 = (1/4) × 72,000 = ₹18,000." },
+      { id: "Q21", sec: "A", broadDomain: "Quantitative Comparison and Data Sufficiency", subDomain: "Statement-based numerical sufficiency", question: "What is the value of integer x? Statement I: x² = 16. Statement II: x > 0.", options: ["Statement I alone is sufficient", "Statement II alone is sufficient", "Both statements together are necessary", "Even both together are not sufficient"], correctIndex: 2, expectedTime: 30, trickTip: "Statement I gives x = +4 or −4 (not unique). Adding Statement II (x > 0) uniquely fixes x = 4." },
+
+      // SECTION B: VERBAL AND ANALYTICAL REASONING
+      { id: "Q22", sec: "B", broadDomain: "Number Series and Pattern Recognition", subDomain: "Number series, missing terms and wrong terms", question: "Find the next term in the series: 3, 7, 15, 31, 63, ?", options: ["95", "115", "127", "129"], correctIndex: 2, expectedTime: 25, trickTip: "Inspect differences: +4, +8, +16, +32, next is +64 (or rule 2n + 1). 63 + 64 = 127." },
+      { id: "Q23", sec: "B", broadDomain: "Number Series and Pattern Recognition", subDomain: "Squares, cubes, primes and Fibonacci-type patterns", question: "Find the missing term: 1, 4, 9, 16, 25, ?, 49.", options: ["32", "35", "36", "40"], correctIndex: 2, expectedTime: 20, trickTip: "Recognise perfect squares: 1², 2², 3², 4², 5², 6² (36), 7²." },
+      { id: "Q24", sec: "B", broadDomain: "Alphabetical and Alphanumeric Reasoning", subDomain: "Alphabet series and letter positions", question: "Find the next letter in the series: B, E, H, K, N, ?", options: ["P", "Q", "R", "S"], correctIndex: 1, expectedTime: 25, trickTip: "Convert to positions (A=1..Z=26): B(2), E(5), H(8), K(11), N(14) → +3 shift each time → 17 = Q." },
+      { id: "Q25", sec: "B", broadDomain: "Alphabetical and Alphanumeric Reasoning", subDomain: "Letter-number combinations and alphanumeric sequences", question: "Complete the alphanumeric series: A2, C6, E12, G20, ?", options: ["I28", "I30", "H30", "J32"], correctIndex: 1, expectedTime: 30, trickTip: "Separate tracks: Letters +2 (A,C,E,G,I). Numbers: 1×2=2, 2×3=6, 3×4=12, 4×5=20, 5×6=30 → I30." },
+      { id: "Q26", sec: "B", broadDomain: "Analogy and Classification", subDomain: "Word and semantic analogies", question: "Thermometer : Temperature :: Hygrometer : ?", options: ["Pressure", "Humidity", "Altitude", "Wind Speed"], correctIndex: 1, expectedTime: 20, trickTip: "State the relationship: Instrument : Quantity measured. A hygrometer measures humidity." },
+      { id: "Q27", sec: "B", broadDomain: "Analogy and Classification", subDomain: "Functional relationships; classification and odd-one-out", question: "Choose the odd one out: 17, 23, 29, 33.", options: ["17", "23", "29", "33"], correctIndex: 3, expectedTime: 20, trickTip: "17, 23, and 29 are prime numbers; 33 (= 3 × 11) is the only composite number." },
+      { id: "Q28", sec: "B", broadDomain: "Coding and Decoding", subDomain: "Letter and number coding; positional coding", question: "In a certain code, 'CAT' is written as 'DBU'. How is 'DOG' written in that code?", options: ["EPH", "EPI", "DPH", "FQI"], correctIndex: 0, expectedTime: 20, trickTip: "Each letter shifts +1 forward: C→D, A→B, T→U. Applying +1 to DOG gives EPH." },
+      { id: "Q29", sec: "B", broadDomain: "Blood Relations and Family Relationships", subDomain: "Direct and coded relationships", question: "Pointing to a photograph, Ravi says, 'He is the only son of my father's father.' How is the man in the photograph related to Ravi?", options: ["Uncle", "Brother", "Father", "Grandfather"], correctIndex: 2, expectedTime: 25, trickTip: "Trace backwards: Ravi's father's father = Ravi's grandfather. His only son = Ravi's Father." },
+      { id: "Q30", sec: "B", broadDomain: "Direction, Distance and Spatial Orientation", subDomain: "Distance, shortest paths and direction-based puzzles", question: "A person walks 3 km North and then turns right and walks 4 km East. What is the shortest distance from the starting point?", options: ["5 km", "6 km", "7 km", "4.5 km"], correctIndex: 0, expectedTime: 25, trickTip: "North and East form a right angle. Use Pythagoras: √(3² + 4²) = √25 = 5 km." },
+      { id: "Q31", sec: "B", broadDomain: "Direction, Distance and Spatial Orientation", subDomain: "Cardinal and relative directions; turns and rotations", question: "Meera is facing South. She turns 90° clockwise and then 180° anticlockwise. Which direction is she facing now?", options: ["North", "East", "West", "South"], correctIndex: 1, expectedTime: 25, trickTip: "Net turn = 180° ACW − 90° CW = 90° anticlockwise from South, which is East." },
+      { id: "Q32", sec: "B", broadDomain: "Ordering, Ranking and Sequencing", subDomain: "Ranking, position and order", question: "In a row of students, Amit is 12th from the left and 18th from the right. How many students are in the row?", options: ["28", "29", "30", "31"], correctIndex: 1, expectedTime: 20, trickTip: "Use Total = Left Rank + Right Rank − 1 = 12 + 18 − 1 = 29." },
+      { id: "Q33", sec: "B", broadDomain: "Syllogisms and Deductive Reasoning", subDomain: "Venn diagram method and logical conclusions", question: "Statements: All engineers are logical. All logical people are analytical. Conclusion: All engineers are analytical.", options: ["Definitely True", "Definitely False", "Cannot be determined", "Only Possibly True"], correctIndex: 0, expectedTime: 25, trickTip: "Draw nested circles: Engineers ⊂ Logical ⊂ Analytical. Therefore, All engineers are analytical is definitely true." },
+      { id: "Q34", sec: "B", broadDomain: "Logical Puzzles and Constraint-Based Reasoning", subDomain: "Seating arrangements and linear/circular puzzles", question: "Five friends P, Q, R, S, T sit in a row facing North. R is in the exact middle. P is at the extreme left and T is at the extreme right. Q is immediately right of P. Who sits between R and T?", options: ["P", "Q", "S", "Cannot be determined"], correctIndex: 2, expectedTime: 30, trickTip: "Anchor fixed slots: [P] [Q] [R] [_] [T]. The only remaining person S must sit between R and T." },
+      { id: "Q35", sec: "B", broadDomain: "Statement-Based Reasoning", subDomain: "Statement and assumption; statement and argument", question: "Statement: 'Please switch off mobile phones inside the examination hall.' Which assumption is implicit?", options: ["Mobile phones are expensive", "Students carry mobile phones and they may cause distraction", "No student owns a mobile phone", "Examinations are always online"], correctIndex: 1, expectedTime: 25, trickTip: "Ask what must be taken for granted for the notice to make sense: students may bring phones and they can disrupt the exam." },
+      { id: "Q36", sec: "B", broadDomain: "Critical and Evaluative Reasoning", subDomain: "Logical fallacies and reasoning errors", question: "Rejecting a scientific argument solely by attacking the researcher's personal character instead of their evidence is which fallacy?", options: ["Straw Man", "Ad Hominem", "False Dilemma", "Circular Reasoning"], correctIndex: 1, expectedTime: 25, trickTip: "Ad Hominem literally means 'to the person'—attacking the arguer rather than the argument." },
+      { id: "Q37", sec: "B", broadDomain: "Decision-Making and Problem-Solving Aptitude", subDomain: "Decision-making and prioritisation", question: "When four project tasks compete for limited time, which criterion should be evaluated FIRST?", options: ["Task listed first alphabetically", "Hard deadline, impact, and dependency constraints", "Easiest cosmetic formatting task", "Random selection"], correctIndex: 1, expectedTime: 25, trickTip: "Always identify objectives, hard constraints, urgency, impact, and dependencies before ranking." },
+
+      // SECTION C: NON-VERBAL, FIGURAL AND SPATIAL REASONING
+      { id: "Q38", sec: "C", broadDomain: "Non-Verbal and Figural Reasoning", subDomain: "Mirror images and water images", question: "Which of the following capital English letters looks IDENTICAL in a vertical mirror image?", options: ["F", "G", "M", "R"], correctIndex: 2, expectedTime: 20, trickTip: "Mirror reversal flips left-right. Letters with vertical symmetry (A, H, I, M, O, T, U, V, W, X, Y) remain unchanged." },
+      { id: "Q39", sec: "C", broadDomain: "Non-Verbal and Figural Reasoning", subDomain: "Mirror images and water images", question: "Which of the following capital letters looks IDENTICAL in a horizontal water image?", options: ["A", "H", "M", "V"], correctIndex: 1, expectedTime: 20, trickTip: "Water reflection flips top-bottom. H has horizontal symmetry, so it remains unchanged." },
+      { id: "Q40", sec: "C", broadDomain: "Non-Verbal and Figural Reasoning", subDomain: "Embedded figures, paper folding and paper cutting", question: "A square sheet of paper is folded in half vertically and then in half horizontally. One circular hole is punched through the center of the folded square. How many holes appear when unfolded?", options: ["1", "2", "4", "8"], correctIndex: 2, expectedTime: 25, trickTip: "Two folds create 2 × 2 = 4 layers. Punching 1 hole through all 4 layers yields 4 symmetric holes." },
+      { id: "Q41", sec: "C", broadDomain: "Spatial Visualisation and Orientation", subDomain: "Cube and dice problems; nets of solids", question: "In a standard six-faced die where opposite faces sum to 7, which number is opposite to 2?", options: ["3", "4", "5", "6"], correctIndex: 2, expectedTime: 20, trickTip: "In a standard die, opposite faces sum to 7: 7 − 2 = 5." },
+      { id: "Q42", sec: "C", broadDomain: "Spatial Visualisation and Orientation", subDomain: "Surface counting and views of objects", question: "A large painted cube is cut into 27 identical smaller cubes (3×3×3). How many smaller cubes have NO face painted?", options: ["0", "1", "6", "8"], correctIndex: 1, expectedTime: 30, trickTip: "Interior unpainted cubes = (n − 2)³. For n = 3, (3 − 2)³ = 1³ = 1 cube at the exact center." },
+      { id: "Q43", sec: "C", broadDomain: "Visual and Symbolic Reasoning", subDomain: "Visual classification and symbol substitution", question: "If '+' means '×', and '×' means '−', what is the value of 6 + 4 × 10?", options: ["10", "14", "20", "34"], correctIndex: 1, expectedTime: 25, trickTip: "Substitute symbols first using the fixed key: 6 × 4 − 10 = 24 − 10 = 14 (apply BODMAS)." },
+
+      // SECTION D: VERBAL ABILITY AND LANGUAGE APTITUDE
+      { id: "Q44", sec: "D", broadDomain: "Reading Comprehension", subDomain: "Main idea, central theme and supporting details", question: "In Reading Comprehension, which statement best describes the 'Main Idea' of a passage?", options: ["A minor statistical example in paragraph 2", "The central unifying point that covers the passage as a whole", "An external fact not mentioned in the text", "The longest sentence in the conclusion"], correctIndex: 1, expectedTime: 25, trickTip: "The main idea must encompass the entire passage, not a single example or outside assumption." },
+      { id: "Q45", sec: "D", broadDomain: "Vocabulary and Word Usage", subDomain: "Synonyms, antonyms, homonyms and homophones", question: "Choose the closest synonym of 'PRAGMATIC':", options: ["Impractical", "Practical", "Theoretical", "Vague"], correctIndex: 1, expectedTime: 20, trickTip: "Pragmatic means dealing with things sensibly and realistically—synonymous with Practical." },
+      { id: "Q46", sec: "D", broadDomain: "Vocabulary and Word Usage", subDomain: "One-word substitution, idioms and phrases", question: "What is the meaning of the idiom 'To burn the midnight oil'?", options: ["To waste fuel", "To work or study late into the night", "To cancel a meeting", "To start a fire"], correctIndex: 1, expectedTime: 20, trickTip: "Eliminate literal meanings of idioms; 'burning the midnight oil' conventionally means studying/working late." },
+      { id: "Q47", sec: "D", broadDomain: "Grammar and Sentence Structure", subDomain: "Conjunctions, tenses and subject-verb agreement", question: "Choose the grammatically correct sentence:", options: ["Each of the students have submitted the form.", "Each of the students has submitted the form.", "Each of the student have submitted the form.", "Each of the students are submitting the form."], correctIndex: 1, expectedTime: 25, trickTip: "Find the true subject: 'Each' is singular, so it requires the singular verb 'has' (ignore 'of the students')." },
+      { id: "Q48", sec: "D", broadDomain: "Grammar and Sentence Structure", subDomain: "Active/passive voice and direct/indirect speech", question: "Select the correct passive voice of: 'The committee approved the proposal.'", options: ["The proposal is approved by the committee.", "The proposal was approved by the committee.", "The proposal has been approved by the committee.", "The committee was approved by the proposal."], correctIndex: 1, expectedTime: 25, trickTip: "Preserve tense (simple past 'approved' → 'was approved') and make the object ('the proposal') the new subject." },
+      { id: "Q49", sec: "D", broadDomain: "Verbal Expression and Comprehension", subDomain: "Sentence completion, correction and improvement", question: "Although the test was challenging, she completed it _____ accuracy and poise.", options: ["with", "from", "onto", "between"], correctIndex: 0, expectedTime: 20, trickTip: "Read the full sentence for natural collocation: 'completed it with accuracy'." },
+      { id: "Q50", sec: "D", broadDomain: "Language-Based Communication Aptitude", subDomain: "Interpretation of written instructions, notices and reports", question: "A notice states: 'All applicants EXCEPT final-year students must attend the orientation.' Who is NOT required to attend?", options: ["First-year students", "Second-year students", "Final-year students", "All applicants"], correctIndex: 2, expectedTime: 20, trickTip: "Watch negative qualifiers like EXCEPT, UNLESS, NOT, and ONLY—they invert the target group." },
+
+      // SECTION E: GENERAL, SCIENTIFIC AND ACADEMIC APTITUDE
+      { id: "Q51", sec: "E", broadDomain: "Scientific and Mathematical Reasoning", subDomain: "Scientific interpretation and identification of variables", question: "In an experiment testing how study duration affects exam scores, what is the 'dependent variable'?", options: ["Study duration", "Exam scores", "Room temperature", "Student's name"], correctIndex: 1, expectedTime: 25, trickTip: "Independent variable is manipulated (study duration); dependent variable is the measured outcome (exam scores)." },
+      { id: "Q52", sec: "E", broadDomain: "Research and Academic Aptitude", subDomain: "Sampling concepts and data interpretation", question: "Which term refers to the complete target group about which a research study seeks to draw conclusions?", options: ["Sample", "Population", "Hypothesis", "Statistic"], correctIndex: 1, expectedTime: 20, trickTip: "Distinguish Population (entire target group) from Sample (the observed subset)." },
+      { id: "Q53", sec: "E", broadDomain: "Information and Data Literacy", subDomain: "Correlation versus causation and evidence evaluation", question: "Ice cream sales and sunburn cases both rise in summer. What is the most accurate conclusion?", options: ["Ice cream causes sunburn", "Sunburn causes people to buy ice cream", "Both are correlated due to a confounding factor (hot weather)", "The data must be fabricated"], correctIndex: 2, expectedTime: 25, trickTip: "Correlation alone never proves causation; always check for confounding variables like temperature." },
+      { id: "Q54", sec: "E", broadDomain: "Information and Data Literacy", subDomain: "Misleading graphs and source reliability", question: "How can a bar chart visually exaggerate a small difference between two values?", options: ["By labeling axes clearly", "By using a truncated Y-axis that does not start at zero", "By using equal bar widths", "By citing the data source"], correctIndex: 1, expectedTime: 25, trickTip: "Always inspect chart baselines; a truncated axis magnifies minor differences misleadingly." },
+
+      // SECTION F: RECRUITMENT-ORIENTED AND OCCUPATIONAL APTITUDE
+      { id: "Q55", sec: "F", broadDomain: "Clerical and Administrative Aptitude", subDomain: "Record classification and alphabetic/numeric filing", question: "Which name comes FIRST in strict alphabetical (dictionary) order?", options: ["Kulkarni, A.", "Kasture, M.", "Kamble, S.", "Kale, R."], correctIndex: 3, expectedTime: 20, trickTip: "Compare character by character at the first point of difference: K-a-l precedes K-a-m, K-a-s, K-u." },
+      { id: "Q56", sec: "F", broadDomain: "Mechanical and Technical Aptitude", subDomain: "Levers, pulleys, gears and simple machines", question: "Two meshed gears A and B are in contact. If Gear A rotates clockwise, in which direction does Gear B rotate?", options: ["Clockwise", "Anticlockwise", "Remains stationary", "Alternates direction"], correctIndex: 1, expectedTime: 20, trickTip: "Adjacent meshed gears always rotate in opposite directions." },
+      { id: "Q57", sec: "F", broadDomain: "Mechanical and Technical Aptitude", subDomain: "Electrical fundamentals", question: "According to Ohm's Law, if a 12 V battery is connected across a 4 Ω resistor, what is the current flowing?", options: ["2 A", "3 A", "4 A", "48 A"], correctIndex: 1, expectedTime: 20, trickTip: "Apply Ohm's Law: I = V / R = 12 / 4 = 3 Amperes." },
+      { id: "Q58", sec: "F", broadDomain: "Computer and Digital Aptitude", subDomain: "Information security and digital problem-solving", question: "You receive an urgent email with a bank logo asking you to click a link and enter your password. What is this attack called?", options: ["Defragmentation", "Phishing", "Caching", "Compiling"], correctIndex: 1, expectedTime: 20, trickTip: "Never trust a familiar logo alone; deceptive credential-harvesting emails are classic phishing attacks." },
+      { id: "Q59", sec: "F", broadDomain: "Situational Judgement and Workplace Reasoning", subDomain: "Ethical decisions, accountability and responsibility", question: "You notice a calculation error in a report you already emailed to your manager. What is the most professional response?", options: ["Ignore it and hope nobody notices", "Blame a teammate for the spreadsheet", "Promptly inform your manager, own the mistake, and send the corrected version", "Delete the email from your sent folder"], correctIndex: 2, expectedTime: 25, trickTip: "Prefer honesty, accountability, and proactive correction; never conceal errors." },
+      { id: "Q60", sec: "F", broadDomain: "Attention, Concentration and Accuracy", subDomain: "Visual scanning and comparison of symbols/numbers", question: "Which code exactly matches the reference code: JSPM-9482-XK7?", options: ["JSPM-9428-XK7", "JSPM-9482-XK7", "JSPM-9482-KX7", "JPSM-9482-XK7"], correctIndex: 1, expectedTime: 20, trickTip: "Scan left-to-right in chunks: JSPM | 9482 | XK7 and eliminate on the first character mismatch." }
+    ];
+
+    /* =========================================================================
+       3. CONSTANTS & APPLICATION STATE
+       ========================================================================= */
+    // Strictly sorted in dictionary order (18 Branches)
+    const BRANCHES_DICT_ORDER = [
+      "AI&ML", "Biotechnology", "Chemistry", "Civil", "Computer Applications",
+      "Computer Science", "Cyber Security", "Data Science", "E&TC", "Electrical",
+      "Food Technology", "Forensic Science", "Management", "Mathematics",
+      "Mechanical", "Pharmacy", "Physics", "Statistics"
+    ];
+
+    const CLASS_SEMESTER_MAP = {
+      "First Year":  ["I", "II"],
+      "Second Year": ["III", "IV"],
+      "Third Year":  ["V", "VI"],
+      "Final Year":  ["VII", "VIII"]
+    };
+
+    const STORAGE_KEY = "jspm_aptitude_myfile_v1";
+
+    // Application State (NOTE: attemptCount is strictly null until manual initialization!)
+    let state = {
+      attemptCount: null, // Manual initialization required!
+      profile: {
+        fullName: "",
+        gender: "",
+        branch: "",
+        studentClass: "",
+        semester: "",
+        prn: "",
+        prnConfirmed: false,
+        email: "",
+        whatsapp: ""
+      },
+      quiz: {
+        N: 0,
+        counter: 0,
+        score: 0,
+        questions: [],
+        responses: [],
+        startTimeStr: "",
+        totalTimeLapse: 0,
+        currentRespSec: 0,
+        maxTimeAllowed: 55,
+        answeredCurrent: false,
+        timerInterval: null
+      },
+      lastReport: null,
+      activePdfModal: null
+    };
+
+    // Persistent MyFile.xlsx data store
+    let myFileData = loadMyFileData();
+
+    /* =========================================================================
+       4. INITIALIZATION & SYSTEM CLOCK
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderBranchRadios();
+      renderClassRadios();
+      updateExcelBadge();
+      startSystemClock();
+    });
+
+    function startSystemClock() {
+      const updateClock = () => {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("en-IN", {
+          weekday: "short", year: "numeric", month: "short", day: "2-digit"
+        });
+        const timeStr = now.toLocaleTimeString("en-IN", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        });
+        const elDate = document.getElementById("metricSysDate");
+        const elTime = document.getElementById("metricSysTime");
+        if (elDate) elDate.textContent = dateStr;
+        if (elTime) elTime.textContent = timeStr;
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function goToScreen(screenId) {
+      if (state.quiz.timerInterval && screenId !== "screen-03") {
+        clearInterval(state.quiz.timerInterval);
+        state.quiz.timerInterval = null;
+      }
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast" + (isError ? " error" : "");
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    /* =========================================================================
+       5. MyFile.xlsx PERSISTENT ENGINE (SheetJS + localStorage)
+       ========================================================================= */
+    function loadMyFileData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.Student_Profile && parsed.Quiz_Responses && parsed.Assessment_Reports) {
+            return parsed;
+          }
+        }
+      } catch (e) { /* fallback */ }
+      return {
+        Student_Profile: [],
+        Quiz_Responses: [],
+        Assessment_Reports: []
+      };
+    }
+
+    function persistMyFileData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(myFileData));
+      } catch (e) { /* ignore quota error */ }
+      updateExcelBadge();
+    }
+
+    function updateExcelBadge() {
+      const total =
+        myFileData.Student_Profile.length +
+        myFileData.Quiz_Responses.length +
+        myFileData.Assessment_Reports.length;
+      const badge = document.getElementById("globalExcelCount");
+      if (badge) badge.textContent = `${total} rows`;
+    }
+
+    function downloadMyFileXlsx() {
+      if (typeof XLSX === "undefined") {
+        showToast("SheetJS library failed to load. Check internet connection.", true);
+        return;
+      }
+      try {
+        const wb = XLSX.utils.book_new();
+
+        const profileRows = myFileData.Student_Profile.length
+          ? myFileData.Student_Profile
+          : [{ Timestamp: "", PRN: "", Full_Name: "", Gender: "", Branch: "", Class: "", Semester: "", Attempt: "", Email: "", WhatsApp_Mobile: "" }];
+
+        const responseRows = myFileData.Quiz_Responses.length
+          ? myFileData.Quiz_Responses
+          : [{ PRN: "", Full_Name: "", Attempt: "", Q_No: "", Broad_Domain: "", Sub_Domain: "", Question: "", Option_A: "", Option_B: "", Option_C: "", Option_D: "", Selected_Option: "", Correct_Answer: "", Status: "", Score: "", Response_Time_Sec: "", Expected_Time_Sec: "", Trick_Tip: "" }];
+
+        const reportRows = myFileData.Assessment_Reports.length
+          ? myFileData.Assessment_Reports
+          : [{ Timestamp: "", PRN: "", Full_Name: "", Attempt: "", Quiz_Size_N: "", Total_Score: "", Percentage: "", Total_Time_Lapse_Sec: "", Start_Time: "", Email: "", WhatsApp_Mobile: "", Strengths: "", Weaknesses: "", Opportunities: "", Challenges: "", Weekly_Plan: "" }];
+
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(profileRows), "Student_Profile");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(responseRows), "Quiz_Responses");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportRows), "Assessment_Reports");
+
+        XLSX.writeFile(wb, "MyFile.xlsx");
+        showToast("📊 MyFile.xlsx downloaded successfully!");
+      } catch (err) {
+        showToast("Error generating MyFile.xlsx: " + err.message, true);
+      }
+    }
+
+    /* =========================================================================
+       6. SCREEN-02: STUDENT PROFILE & MANUAL ATTEMPT INITIALIZATION
+       ========================================================================= */
+    function renderBranchRadios() {
+      const grid = document.getElementById("branchRadioGrid");
+      grid.innerHTML = BRANCHES_DICT_ORDER.map((b, idx) => `
+        <label class="radio-pill" id="branchLabel_${idx}">
+          <input type="radio" name="studentBranch" value="${b}" onchange="selectBranch('${b}', ${idx})" />
+          <span>${b}</span>
+        </label>
+      `).join("");
+    }
+
+    function renderClassRadios() {
+      const container = document.getElementById("classRadioGroup");
+      container.innerHTML = Object.keys(CLASS_SEMESTER_MAP).map((cls, idx) => `
+        <label class="radio-pill" id="classLabel_${idx}">
+          <input type="radio" name="studentClass" value="${cls}" onchange="selectClass('${cls}', ${idx})" />
+          <span>${cls}</span>
+        </label>
+      `).join("");
+    }
+
+    function manualInitAttempt() {
+      state.attemptCount = 0;
+      const box = document.getElementById("attemptInitBox");
+      box.classList.add("initialized");
+      document.getElementById("attemptStatusText").innerHTML =
+        `✅ Attempt Manually Initialized: <strong>Attempt = ${state.attemptCount}</strong> (Ready to Start Quiz)`;
+      document.getElementById("attemptStatusText").style.color = "#14532D";
+      showToast("✅ Attempt manually initialized to 0.");
+    }
+
+    function selectGender(g) {
+      state.profile.gender = g;
+      document.querySelectorAll("#genderToggleGroup .toggle-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === g);
+      });
+    }
+
+    function selectBranch(b, idx) {
+      state.profile.branch = b;
+      document.querySelectorAll("#branchRadioGrid .radio-pill").forEach((lbl, i) => {
+        lbl.classList.toggle("checked", i === idx);
+      });
+    }
+
+    function selectClass(cls, idx) {
+      state.profile.studentClass = cls;
+      state.profile.semester = "";
+      document.querySelectorAll("#classRadioGroup .radio-pill").forEach((lbl, i) => {
+        lbl.classList.toggle("checked", i === idx);
+      });
+      const sems = CLASS_SEMESTER_MAP[cls] || [];
+      const semGroup = document.getElementById("semesterToggleGroup");
+      semGroup.innerHTML = sems.map(s => `
+        <button type="button" class="toggle-btn" data-sem="${s}" onclick="selectSemester('${s}')">
+          Semester ${s}
+        </button>
+      `).join("");
+    }
+
+    function selectSemester(s) {
+      state.profile.semester = s;
+      document.querySelectorAll("#semesterToggleGroup .toggle-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.sem === s);
+      });
+    }
+
+    function confirmPrn() {
+      const val = document.getElementById("prnInput").value.trim().toUpperCase();
+      const status = document.getElementById("prnStatusMsg");
+      if (!val || val.length < 4) {
+        status.style.color = "#DC2626";
+        status.textContent = "Please enter a valid PRN (at least 4 characters).";
+        state.profile.prnConfirmed = false;
+        return;
+      }
+      state.profile.prn = val;
+      state.profile.prnConfirmed = true;
+      status.style.color = "#15803D";
+      status.textContent = `✅ PRN Confirmed: ${val}`;
+      showToast(`PRN ${val} confirmed.`);
+    }
+
+    function validateProfile(requireAttemptInit = true) {
+      const errEl = document.getElementById("profileErrorMsg");
+      errEl.textContent = "";
+
+      const nameVal = document.getElementById("studentNameInput").value.trim().toUpperCase();
+      state.profile.fullName = nameVal;
+      const prnVal = document.getElementById("prnInput").value.trim().toUpperCase();
+      if (prnVal) state.profile.prn = prnVal;
+
+      if (requireAttemptInit && state.attemptCount === null) {
+        errEl.textContent = "⚠ Please click 'Initialize Attempt = 0 (Manual User Initialization)' before starting the quiz.";
+        return false;
+      }
+      if (!state.profile.fullName) {
+        errEl.textContent = "⚠ Please enter the Full Name of the student.";
+        return false;
+      }
+      if (!state.profile.gender) {
+        errEl.textContent = "⚠ Please select Gender (Male / Female).";
+        return false;
+      }
+      if (!state.profile.branch) {
+        errEl.textContent = "⚠ Please select your Branch.";
+        return false;
+      }
+      if (!state.profile.studentClass) {
+        errEl.textContent = "⚠ Please select your Class.";
+        return false;
+      }
+      if (!state.profile.semester) {
+        errEl.textContent = "⚠ Please select your Semester.";
+        return false;
+      }
+      if (!state.profile.prn || !state.profile.prnConfirmed) {
+        errEl.textContent = "⚠ Please enter your PRN and click 'Enter / Confirm PRN'.";
+        return false;
+      }
+      return true;
+    }
+
+    function pushProfileToExcel() {
+      myFileData.Student_Profile.push({
+        Timestamp: new Date().toLocaleString("en-IN"),
+        PRN: state.profile.prn,
+        Full_Name: state.profile.fullName,
+        Gender: state.profile.gender,
+        Branch: state.profile.branch,
+        Class: state.profile.studentClass,
+        Semester: state.profile.semester,
+        Attempt: state.attemptCount === null ? 0 : state.attemptCount,
+        Email: state.profile.email || "",
+        WhatsApp_Mobile: state.profile.whatsapp || ""
+      });
+      persistMyFileData();
+    }
+
+    function saveProfileOnly() {
+      if (!validateProfile(false)) return;
+      pushProfileToExcel();
+      showToast("💾 Student Profile pushed column-wise to MyFile.xlsx!");
+    }
+
+    function handleStartQuiz() {
+      if (!validateProfile(true)) return;
+      // Step 3: On click (Attempt = Attempt + 1) and move to next screen
+      state.attemptCount = state.attemptCount + 1;
+      document.getElementById("attemptStatusText").innerHTML =
+        `✅ Active Session: <strong>Attempt = ${state.attemptCount}</strong>`;
+
+      pushProfileToExcel();
+      showToast(`🚀 Attempt #${state.attemptCount} recorded in MyFile.xlsx!`);
+
+      // Prepare Screen-03
+      renderProfileStrip("quizProfileStrip");
+      document.getElementById("quizSizeCard").style.display = "block";
+      document.getElementById("quizActiveCard").style.display = "none";
+      document.getElementById("metricStartTime").textContent = "Pending Size";
+      document.getElementById("metricRespTime").textContent = "0 sec";
+      document.getElementById("metricExpTime").textContent = "-- sec";
+      document.getElementById("metricTotalLapse").textContent = "0 sec";
+
+      goToScreen("screen-03");
+    }
+
+    function renderProfileStrip(elementId) {
+      const p = state.profile;
+      document.getElementById(elementId).innerHTML = `
+        <div class="profile-strip-item">PRN: <strong>${p.prn}</strong></div>
+        <div class="profile-strip-item">Student Name: <strong>${p.fullName}</strong></div>
+        <div class="profile-strip-item">Gender: <strong>${p.gender}</strong></div>
+        <div class="profile-strip-item">Branch: <strong>${p.branch}</strong></div>
+        <div class="profile-strip-item">Class: <strong>${p.studentClass}</strong></div>
+        <div class="profile-strip-item">Semester: <strong>${p.semester}</strong></div>
+        <div class="profile-strip-item">Attempt: <strong>#${state.attemptCount}</strong></div>
+      `;
+    }
+
+    /* =========================================================================
+       7. SCREEN-03: SYLLABUS-LINKED NON-OVERLAPPING QUIZ ENGINE
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function selectNonOverlappingQuestions(N) {
+      // Group by broadDomain and ensure distinct non-overlapping subdomains and broad spread across sections
+      const shuffled = shuffleArray(QUESTION_BANK);
+      const picked = [];
+      const usedSubdomains = new Set();
+      const usedBroadDomains = new Set();
+
+      // Pass 1: Strictly distinct Broad Domains & Subdomains
+      for (const q of shuffled) {
+        if (picked.length >= N) break;
+        if (!usedBroadDomains.has(q.broadDomain) && !usedSubdomains.has(q.subDomain)) {
+          picked.push(cloneAndShuffleOptions(q));
+          usedBroadDomains.add(q.broadDomain);
+          usedSubdomains.add(q.subDomain);
+        }
+      }
+      // Pass 2: If N > unique broad domains picked, ensure strictly distinct Subdomains
+      for (const q of shuffled) {
+        if (picked.length >= N) break;
+        if (!usedSubdomains.has(q.subDomain)) {
+          picked.push(cloneAndShuffleOptions(q));
+          usedSubdomains.add(q.subDomain);
+        }
+      }
+      return picked;
+    }
+
+    function cloneAndShuffleOptions(q) {
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      const shuffledOpts = shuffleArray(indexed);
+      const newCorrectIdx = shuffledOpts.findIndex(o => o.isCorrect);
+      return {
+        ...q,
+        options: shuffledOpts.map(o => o.text),
+        correctIndex: newCorrectIdx,
+        correctAnswer: shuffledOpts[newCorrectIdx].text
+      };
+    }
+
+    function beginQuizWithSize(N) {
+      state.quiz.N = N;
+      state.quiz.counter = 0;
+      state.quiz.score = 0;
+      state.quiz.responses = [];
+      state.quiz.totalTimeLapse = 0;
+      state.quiz.questions = selectNonOverlappingQuestions(N);
+      state.quiz.startTimeStr = new Date().toLocaleTimeString("en-IN", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      });
+
+      document.getElementById("metricStartTime").textContent = state.quiz.startTimeStr;
+      document.getElementById("metricTotalLapse").textContent = "0 sec";
+      document.getElementById("quizSizeCard").style.display = "none";
+      document.getElementById("quizActiveCard").style.display = "block";
+
+      loadQuestionAt(0);
+    }
+
+    function loadQuestionAt(index) {
+      if (state.quiz.timerInterval) {
+        clearInterval(state.quiz.timerInterval);
+        state.quiz.timerInterval = null;
+      }
+
+      const q = state.quiz.questions[index];
+      state.quiz.counter = index + 1;
+      state.quiz.currentRespSec = 0;
+      state.quiz.answeredCurrent = false;
+
+      document.getElementById("qBroadDomain").textContent = `Section ${q.sec} • ${q.broadDomain}`;
+      document.getElementById("qSubDomain").textContent = q.subDomain;
+      document.getElementById("qCounterBadge").textContent = `Q ${state.quiz.counter} / ${state.quiz.N} | Score: ${state.quiz.score}`;
+      document.getElementById("qStatement").textContent = `Q${state.quiz.counter}. ${q.question}`;
+
+      document.getElementById("metricExpTime").textContent = `${q.expectedTime} sec`;
+      updateResponseTimeDisplay(0, q.expectedTime);
+      document.getElementById("timerBarFill").style.width = "0%";
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("qOptionsGrid");
+      grid.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" class="option-toggle-btn" id="optBtn_${idx}" onclick="handleOptionSelect(${idx})">
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("instantTipBox").style.display = "none";
+      document.getElementById("btnSkipQ").style.display = "inline-flex";
+      document.getElementById("btnNextQ").style.display = "none";
+
+      // Start per-MCQ 1-second timer (Max 55s)
+      state.quiz.timerInterval = setInterval(() => {
+        if (state.quiz.answeredCurrent) return;
+        state.quiz.currentRespSec += 1;
+        updateResponseTimeDisplay(state.quiz.currentRespSec, q.expectedTime);
+        const pct = Math.min(100, (state.quiz.currentRespSec / state.quiz.maxTimeAllowed) * 100);
+        document.getElementById("timerBarFill").style.width = `${pct}%`;
+
+        if (state.quiz.currentRespSec >= state.quiz.maxTimeAllowed) {
+          handleOvertime();
+        }
+      }, 1000);
+    }
+
+    function updateResponseTimeDisplay(sec, expSec) {
+      const el = document.getElementById("metricRespTime");
+      el.textContent = `${sec} sec`;
+      // Strict color rule: GREEN if Response Time < Expected Time, else RED
+      if (sec < expSec) {
+        el.classList.remove("resp-red");
+        el.classList.add("resp-green");
+      } else {
+        el.classList.remove("resp-green");
+        el.classList.add("resp-red");
+      }
+    }
+
+    function handleOptionSelect(selectedIdx) {
+      if (state.quiz.answeredCurrent) return;
+      state.quiz.answeredCurrent = true;
+      clearInterval(state.quiz.timerInterval);
+
+      const q = state.quiz.questions[state.quiz.counter - 1];
+      const respTime = state.quiz.currentRespSec;
+      state.quiz.totalTimeLapse += respTime;
+      document.getElementById("metricTotalLapse").textContent = `${state.quiz.totalTimeLapse} sec`;
+
+      // Disable all option buttons
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`optBtn_${i}`).disabled = true;
+      }
+
+      const isCorrect = selectedIdx === q.correctIndex;
+      if (isCorrect) {
+        document.getElementById(`optBtn_${selectedIdx}`).classList.add("opt-correct");
+        state.quiz.score += 1;
+      } else {
+        document.getElementById(`optBtn_${selectedIdx}`).classList.add("opt-wrong");
+        document.getElementById(`optBtn_${q.correctIndex}`).classList.add("opt-correct");
+        showInstantTip(q.trickTip);
+      }
+
+      document.getElementById("qCounterBadge").textContent = `Q ${state.quiz.counter} / ${state.quiz.N} | Score: ${state.quiz.score}`;
+
+      recordResponse(q, q.options[selectedIdx], isCorrect ? "Correct" : "Wrong", isCorrect ? 1 : 0, respTime);
+      showNextButton();
+    }
+
+    function skipCurrentQuestion() {
+      if (state.quiz.answeredCurrent) return;
+      state.quiz.answeredCurrent = true;
+      clearInterval(state.quiz.timerInterval);
+
+      const q = state.quiz.questions[state.quiz.counter - 1];
+      const respTime = state.quiz.currentRespSec;
+      state.quiz.totalTimeLapse += respTime;
+      document.getElementById("metricTotalLapse").textContent = `${state.quiz.totalTimeLapse} sec`;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`optBtn_${i}`).disabled = true;
+      }
+      document.getElementById(`optBtn_${q.correctIndex}`).classList.add("opt-correct");
+      showInstantTip(`Question Skipped. Trick & Tip: ${q.trickTip}`);
+
+      recordResponse(q, "Skipped", "Skipped", 0, respTime);
+      showNextButton();
+    }
+
+    function handleOvertime() {
+      if (state.quiz.answeredCurrent) return;
+      state.quiz.answeredCurrent = true;
+      clearInterval(state.quiz.timerInterval);
+
+      const q = state.quiz.questions[state.quiz.counter - 1];
+      const respTime = state.quiz.maxTimeAllowed;
+      state.quiz.totalTimeLapse += respTime;
+      document.getElementById("metricTotalLapse").textContent = `${state.quiz.totalTimeLapse} sec`;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`optBtn_${i}`).disabled = true;
+      }
+      document.getElementById(`optBtn_${q.correctIndex}`).classList.add("opt-correct");
+      showInstantTip(`⏱ Max Time (55s) Exceeded! Trick & Tip: ${q.trickTip}`);
+
+      recordResponse(q, "Overtimed (55s)", "Overtimed", 0, respTime);
+      showNextButton();
+    }
+
+    function showInstantTip(text) {
+      const box = document.getElementById("instantTipBox");
+      box.innerHTML = `<strong>💡 Solving Trick &amp; Accuracy Check:</strong> ${text}`;
+      box.style.display = "block";
+    }
+
+    function showNextButton() {
+      document.getElementById("btnSkipQ").style.display = "none";
+      const nextBtn = document.getElementById("btnNextQ");
+      nextBtn.style.display = "inline-flex";
+      nextBtn.textContent =
+        state.quiz.counter < state.quiz.N
+          ? "Next Question →"
+          : "Finish & Generate Assessment Report →";
+    }
+
+    function recordResponse(q, selectedText, status, scoreVal, respTime) {
+      const rec = {
+        qNo: state.quiz.counter,
+        sec: q.sec,
+        broadDomain: q.broadDomain,
+        subDomain: q.subDomain,
+        question: q.question,
+        options: q.options,
+        selectedOption: selectedText,
+        correctAnswer: q.correctAnswer,
+        status: status,
+        score: scoreVal,
+        responseTime: respTime,
+        expectedTime: q.expectedTime,
+        trickTip: q.trickTip
+      };
+      state.quiz.responses.push(rec);
+
+      // Push row to MyFile.xlsx Quiz_Responses sheet
+      myFileData.Quiz_Responses.push({
+        PRN: state.profile.prn,
+        Full_Name: state.profile.fullName,
+        Attempt: state.attemptCount,
+        Q_No: rec.qNo,
+        Broad_Domain: rec.broadDomain,
+        Sub_Domain: rec.subDomain,
+        Question: rec.question,
+        Option_A: rec.options[0],
+        Option_B: rec.options[1],
+        Option_C: rec.options[2],
+        Option_D: rec.options[3],
+        Selected_Option: rec.selectedOption,
+        Correct_Answer: rec.correctAnswer,
+        Status: rec.status,
+        Score: rec.score,
+        Response_Time_Sec: rec.responseTime,
+        Expected_Time_Sec: rec.expectedTime,
+        Trick_Tip: rec.status === "Correct" ? "Correctly Solved" : rec.trickTip
+      });
+      persistMyFileData();
+    }
+
+    function nextQuestion() {
+      if (state.quiz.counter < state.quiz.N) {
+        loadQuestionAt(state.quiz.counter);
+      } else {
+        buildAndShowAssessmentReport();
+      }
+    }
+
+    /* =========================================================================
+       8. SCREEN-09: DETAILED ASSESSMENT REPORT, 5x4 SWOC & 7-DAY PLAN
+       ========================================================================= */
+    function buildAndShowAssessmentReport() {
+      const N = state.quiz.N;
+      const score = state.quiz.score;
+      const pct = Number(((score / N) * 100).toFixed(1));
+      const resps = state.quiz.responses;
+
+      const correctCount = resps.filter(r => r.status === "Correct").length;
+      const wrongCount = resps.filter(r => r.status === "Wrong").length;
+      const skippedOverCount = resps.filter(r => r.status === "Skipped" || r.status === "Overtimed").length;
+      const avgResp = Number((state.quiz.totalTimeLapse / N).toFixed(1));
+      const avgExp = Number((resps.reduce((a, b) => a + b.expectedTime, 0) / N).toFixed(1));
+      const fastCount = resps.filter(r => r.responseTime < r.expectedTime).length;
+      const speedRate = Number(((fastCount / N) * 100).toFixed(1));
+
+      let band = "Needs Foundational Strengthening";
+      if (pct >= 85) band = "Distinction / Placement Ready";
+      else if (pct >= 70) band = "Proficient / Strong Contender";
+      else if (pct >= 50) band = "Developing / Moderate Readiness";
+
+      // Domain performance grouping
+      const domainStats = {};
+      resps.forEach(r => {
+        if (!domainStats[r.broadDomain]) {
+          domainStats[r.broadDomain] = { correct: 0, total: 0, slow: 0, subs: new Set() };
+        }
+        domainStats[r.broadDomain].total += 1;
+        domainStats[r.broadDomain].correct += r.score;
+        if (r.responseTime >= r.expectedTime) domainStats[r.broadDomain].slow += 1;
+        domainStats[r.broadDomain].subs.add(r.subDomain);
+      });
+
+      const strongDomains = Object.keys(domainStats).filter(d => domainStats[d].correct === domainStats[d].total);
+      const weakDomains = Object.keys(domainStats).filter(d => domainStats[d].correct < domainStats[d].total);
+
+      // EXACTLY 5 POINTS PER SWOC TRAIT
+      const swoc = {
+        strengths: [
+          `Achieved an absolute score of ${score}/${N} (${pct}%) in Attempt #${state.attemptCount}, placing you in the '${band}' band.`,
+          `Maintained an average response time of ${avgResp}s against an expected benchmark of ${avgExp}s across ${N} syllabus-linked questions.`,
+          `Answered ${fastCount} out of ${N} questions (${speedRate}%) faster than the expected time threshold (Green Zone).`,
+          strongDomains.length > 0
+            ? `Demonstrated high conceptual accuracy in: ${strongDomains.slice(0, 3).join(", ")}.`
+            : `Completed the entire timed assessment without abandoning the module, building exam temperament.`,
+          `Effectively engaged with multi-section aptitude questions spanning Quantitative, Analytical, Spatial, Verbal, Scientific, and Occupational domains.`
+        ],
+        weaknesses: [
+          weakDomains.length > 0
+            ? `Accuracy gaps identified in: ${weakDomains.slice(0, 3).join(", ")} (${wrongCount} wrong responses).`
+            : `Minor speed-optimization margin remains to consistently beat expected time on complex items.`,
+          `Recorded ${skippedOverCount} skipped or overtimed (55s) item(s), indicating occasional hesitation or lengthy calculation routes.`,
+          avgResp > avgExp
+            ? `Average response time (${avgResp}s) exceeded the expected benchmark (${avgExp}s), signalling a need for mental-math fluency.`
+            : `Under timed conditions, minor misreads of qualifiers or option traps can still erode top-decile accuracy.`,
+          `Need for structured error logging to separate concept gaps from calculation slips and time-pressure guesses.`,
+          `Inconsistent application of option-elimination and estimation checks before locking final MCQ choices.`
+        ],
+        opportunities: [
+          `Leverage the frozen 'Tricks & Tips Guide' (PDF 3) to replace lengthy algebra with ratio, alligation, and cycle-length shortcuts.`,
+          `Use the 'Glossary of 201 Terms' (PDF 2) to solidify exact definitions in extended domains (Research, Data Literacy, Situational Judgement).`,
+          `Adopt the Three-Pass Method during campus placement and UG/PG entrance tests to maximize score per minute.`,
+          `Retake 20-question randomized sessions weekly to build stamina across all 42 Master Syllabus domains.`,
+          `Track longitudinal progress in MyFile.xlsx across multiple attempts to verify measurable gains in both speed and accuracy.`
+        ],
+        challenges: [
+          `Balancing speed with precision under strict 55-second per-question ceilings without triggering the speed-accuracy trade-off.`,
+          `Managing negative-marking risk in real competitive exams where guessing requires probability > W/(R+W).`,
+          `Sustaining sharp concentration during late-stage questions involving visual scanning, syllogisms, and multi-condition puzzles.`,
+          `Avoiding over-reliance on unverified shortcuts when question conditions or units vary subtly.`,
+          `Maintaining daily disciplined practice alongside regular ${state.profile.branch} (${state.profile.studentClass}) academic coursework.`
+        ]
+      };
+
+      // Score-linked 7-Day Preparation Plan
+      const baseMins = pct >= 80 ? 35 : pct >= 60 ? 50 : 65;
+      const focusWeak1 = weakDomains[0] || "Number System & Basic Arithmetic";
+      const focusWeak2 = weakDomains[1] || "Time, Speed, Distance & Work";
+      const focusWeak3 = weakDomains[2] || "Syllogisms, Puzzles & Coding-Decoding";
+      const weeklyPlan = [
+        { day: "Day 1 (Mon)", topic: `${focusWeak1} (Priority Repair)`, activity: "Review Glossary definitions, solve 15 untimed problems, then 10 timed drills using Tricks & Tips.", mins: baseMins + 10 },
+        { day: "Day 2 (Tue)", topic: `${focusWeak2} (Speed & Fluency)`, activity: "Practice formula-free ratio/percentage shortcuts and verify every answer with estimation checks.", mins: baseMins + 5 },
+        { day: "Day 3 (Wed)", topic: `${focusWeak3} (Analytical Accuracy)`, activity: "Draw clean Venn diagrams, family trees, and constraint grids; practice 15 reasoning MCQs.", mins: baseMins + 5 },
+        { day: "Day 4 (Thu)", topic: "Non-Verbal, Spatial & Data Interpretation", activity: "Mirror/water symmetry, cube/dice nets, and pie/bar chart percentage comparisons.", mins: baseMins },
+        { day: "Day 5 (Fri)", topic: "Verbal Ability, Grammar & Reading Comprehension", activity: "Subject-verb agreement, idioms, para-jumbles, and qualifier-focused RC passages.", mins: baseMins },
+        { day: "Day 6 (Sat)", topic: "Scientific, Research & Occupational Aptitude", activity: "Review variables, correlation vs causation, phishing/security, and situational judgement.", mins: baseMins },
+        { day: "Day 7 (Sun)", topic: "Full 20-MCQ Timed Mock & Error-Log Audit", activity: "Take a fresh 20-question attempt on this module, export MyFile.xlsx, and audit all wrong items.", mins: baseMins + 15 }
+      ];
+
+      state.lastReport = {
+        timestamp: new Date().toLocaleString("en-IN"),
+        N, score, pct, band, correctCount, wrongCount, skippedOverCount,
+        avgResp, avgExp, speedRate, swoc, weeklyPlan
+      };
+
+      // Render Report UI
+      renderProfileStrip("reportProfileStrip");
+
+      document.getElementById("reportScoreHero").innerHTML = `
+        <div class="score-card"><div class="sc-val">${score} / ${N}</div><div class="sc-lbl">Absolute Score</div></div>
+        <div class="score-card"><div class="sc-val">${pct}%</div><div class="sc-lbl">Percentage (${band.split(" ")[0]})</div></div>
+        <div class="score-card"><div class="sc-val">${correctCount} / ${wrongCount} / ${skippedOverCount}</div><div class="sc-lbl">Correct / Wrong / Skip-OT</div></div>
+        <div class="score-card"><div class="sc-val">${state.quiz.totalTimeLapse}s</div><div class="sc-lbl">Total Time Lapse</div></div>
+        <div class="score-card"><div class="sc-val">${avgResp}s vs ${avgExp}s</div><div class="sc-lbl">Avg Resp vs Expected</div></div>
+        <div class="score-card"><div class="sc-val">${speedRate}%</div><div class="sc-lbl">Faster Than Expected</div></div>
+      `;
+
+      document.getElementById("reportSwocGrid").innerHTML = `
+        <div class="swoc-card swoc-s">
+          <h4 style="color:#14532D;">💪 Strengths (5 Points)</h4>
+          <ol>${swoc.strengths.map(i => `<li>${i}</li>`).join("")}</ol>
+        </div>
+        <div class="swoc-card swoc-w">
+          <h4 style="color:#7F1D1D;">🎯 Weaknesses (5 Points)</h4>
+          <ol>${swoc.weaknesses.map(i => `<li>${i}</li>`).join("")}</ol>
+        </div>
+        <div class="swoc-card swoc-o">
+          <h4 style="color:#1E3A8A;">🚀 Opportunities (5 Points)</h4>
+          <ol>${swoc.opportunities.map(i => `<li>${i}</li>`).join("")}</ol>
+        </div>
+        <div class="swoc-card swoc-c">
+          <h4 style="color:#78350F;">⚡ Challenges (5 Points)</h4>
+          <ol>${swoc.challenges.map(i => `<li>${i}</li>`).join("")}</ol>
+        </div>
+      `;
+
+      document.getElementById("reportAuditBody").innerHTML = resps.map(r => {
+        const timeColor = r.responseTime < r.expectedTime ? "#008000" : "#DC2626";
+        const statusBg = r.status === "Correct" ? "#DCFCE7" : "#FEE2E2";
+        const tipHtml = r.status === "Correct"
+          ? `<span style="color:#15803D; font-weight:600;">✓ Solved accurately. (${r.trickTip})</span>`
+          : `<strong style="color:#991B1B;">Tip:</strong> ${r.trickTip}`;
+        return `
+          <tr>
+            <td><strong>${r.qNo}</strong></td>
+            <td><strong>${r.broadDomain}</strong><br/><span style="color:#475569; font-size:0.78rem;">${r.subDomain}</span></td>
+            <td>
+              <div style="font-weight:700; margin-bottom:4px;">${r.question}</div>
+              <div style="font-size:0.78rem; color:#334155;">
+                (A) ${r.options[0]} &nbsp;|&nbsp; (B) ${r.options[1]} &nbsp;|&nbsp; (C) ${r.options[2]} &nbsp;|&nbsp; (D) ${r.options[3]}
+              </div>
+            </td>
+            <td style="background:${statusBg}; font-weight:700;">${r.selectedOption}</td>
+            <td style="color:#15803D; font-weight:700;">${r.correctAnswer}</td>
+            <td><strong style="color:${timeColor};">${r.responseTime}s</strong> / ${r.expectedTime}s</td>
+            <td><strong>${r.score}</strong></td>
+            <td>${tipHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalWeeklyMins = weeklyPlan.reduce((a, b) => a + b.mins, 0);
+      document.getElementById("reportWeeklyPlanBody").innerHTML = weeklyPlan.map(d => `
+        <tr>
+          <td><strong>${d.day}</strong></td>
+          <td><strong>${d.topic}</strong></td>
+          <td>${d.activity}</td>
+          <td><strong>${d.mins} mins/day</strong></td>
+        </tr>
+      `).join("") + `
+        <tr style="background:#EDE9FE; font-weight:900;">
+          <td colspan="3" style="text-align:right;">Total Recommended Weekly Self-Preparation Time:</td>
+          <td>${totalWeeklyMins} mins/week</td>
+        </tr>
+      `;
+
+      // Push Assessment Report to MyFile.xlsx
+      pushAssessmentReportToExcel();
+      goToScreen("screen-09");
+    }
+
+    function pushAssessmentReportToExcel() {
+      if (!state.lastReport) return;
+      const r = state.lastReport;
+      myFileData.Assessment_Reports.push({
+        Timestamp: r.timestamp,
+        PRN: state.profile.prn,
+        Full_Name: state.profile.fullName,
+        Attempt: state.attemptCount,
+        Quiz_Size_N: r.N,
+        Total_Score: r.score,
+        Percentage: `${r.pct}%`,
+        Total_Time_Lapse_Sec: state.quiz.totalTimeLapse,
+        Start_Time: state.quiz.startTimeStr,
+        Email: state.profile.email || "",
+        WhatsApp_Mobile: state.profile.whatsapp || "",
+        Strengths: r.swoc.strengths.join(" | "),
+        Weaknesses: r.swoc.weaknesses.join(" | "),
+        Opportunities: r.swoc.opportunities.join(" | "),
+        Challenges: r.swoc.challenges.join(" | "),
+        Weekly_Plan: r.weeklyPlan.map(w => `${w.day}: ${w.topic} (${w.mins}m)`).join(" | ")
+      });
+      persistMyFileData();
+      showToast("📊 Full Assessment Report pushed to MyFile.xlsx!");
+    }
+
+    /* =========================================================================
+       9. PDF REPORT GENERATION, EMAIL & WHATSAPP SHARING
+       ========================================================================= */
+    function generateAssessmentReportPdf() {
+      if (!state.lastReport || !window.jspdf) {
+        showToast("No report data available or jsPDF not loaded.", true);
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+      const p = state.profile;
+      const r = state.lastReport;
+
+      // Header
+      doc.setFillColor(46, 8, 84);
+      doc.rect(0, 0, 595, 76, "F");
+      doc.setTextColor(255, 245, 157);
+      doc.setFontSize(11);
+      doc.text("FOR UG & PG Students of JSPM University Pune", 40, 24);
+      doc.setFontSize(16);
+      doc.text("AI-Assisted Aptitude & Logical Reasoning Assessment Report", 40, 48);
+      doc.setFontSize(9);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`Generated: ${r.timestamp} | Attempt #${state.attemptCount}`, 40, 64);
+
+      // Student Profile Table
+      doc.autoTable({
+        startY: 90,
+        head: [["PRN", "Full Name", "Gender", "Branch", "Class / Sem", "Attempt"]],
+        body: [[p.prn, p.fullName, p.gender, p.branch, `${p.studentClass} (Sem ${p.semester})`, `#${state.attemptCount}`]],
+        headStyles: { fillColor: [88, 10, 38], textColor: [255, 245, 157] },
+        styles: { fontSize: 9 }
+      });
+
+      // Score & Time Metrics
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 12,
+        head: [["Absolute Score", "Percentage", "Performance Band", "Total Time Lapse", "Avg Resp / Exp", "Speed Rate"]],
+        body: [[`${r.score} / ${r.N}`, `${r.pct}%`, r.band, `${state.quiz.totalTimeLapse} sec`, `${r.avgResp}s / ${r.avgExp}s`, `${r.speedRate}%`]],
+        headStyles: { fillColor: [46, 8, 84], textColor: [255, 255, 157] },
+        styles: { fontSize: 9 }
+      });
+
+      // 5x4 SWOC Analysis
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 14,
+        head: [["SWOC Trait", "Five Performance-Linked Points"]],
+        body: [
+          ["Strengths (5)", r.swoc.strengths.map((s, i) => `${i+1}. ${s}`).join("\n")],
+          ["Weaknesses (5)", r.swoc.weaknesses.map((s, i) => `${i+1}. ${s}`).join("\n")],
+          ["Opportunities (5)", r.swoc.opportunities.map((s, i) => `${i+1}. ${s}`).join("\n")],
+          ["Challenges (5)", r.swoc.challenges.map((s, i) => `${i+1}. ${s}`).join("\n")]
+        ],
+        headStyles: { fillColor: [88, 10, 38], textColor: [255, 245, 157] },
+        styles: { fontSize: 8.5, cellPadding: 6 },
+        columnStyles: { 0: { cellWidth: 95, fontStyle: "bold" } }
+      });
+
+      // Question Audit
+      doc.addPage();
+      doc.setTextColor(46, 8, 84);
+      doc.setFontSize(13);
+      doc.text("Question-by-Question Audit & Tricks/Tips", 40, 40);
+
+      doc.autoTable({
+        startY: 52,
+        head: [["Q#", "Domain", "Question & Correct Answer", "Your Choice", "Time", "Score", "Trick & Tip"]],
+        body: state.quiz.responses.map(q => [
+          q.qNo,
+          `${q.broadDomain}\n(${q.subDomain})`,
+          `${q.question}\nAns: ${q.correctAnswer}`,
+          q.selectedOption,
+          `${q.responseTime}s/${q.expectedTime}s`,
+          q.score,
+          q.status === "Correct" ? "Correctly Solved" : q.trickTip
+        ]),
+        headStyles: { fillColor: [46, 8, 84], textColor: [255, 245, 157] },
+        styles: { fontSize: 7.5, cellPadding: 4 }
+      });
+
+      // 7-Day Preparation Plan
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 18,
+        head: [["Day", "Target Topic", "Daily Focus Activity", "Expected Mins/Day"]],
+        body: r.weeklyPlan.map(w => [w.day, w.topic, w.activity, `${w.mins} mins`]),
+        headStyles: { fillColor: [21, 128, 61], textColor: [255, 255, 255] },
+        styles: { fontSize: 8.5 }
+      });
+
+      const fileName = `JSPM_Aptitude_Report_${p.prn}_Attempt${state.attemptCount}.pdf`;
+      doc.save(fileName);
+      showToast(`📄 PDF Report saved: ${fileName}`);
+      return fileName;
+    }
+
+    function saveAndSendEmail() {
+      const email = document.getElementById("reportEmailInput").value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast("Please enter a valid Email Address.", true);
+        return;
+      }
+      state.profile.email = email;
+      pushProfileToExcel();
+      pushAssessmentReportToExcel();
+
+      const fileName = generateAssessmentReportPdf();
+      const r = state.lastReport;
+      const subject = encodeURIComponent(`JSPM Aptitude Assessment Report - ${state.profile.fullName} (${state.profile.prn}) - Attempt #${state.attemptCount}`);
+      const body = encodeURIComponent(
+        `Dear ${state.profile.fullName},\n\n` +
+        `Here is your JSPM University Pune Aptitude & Logical Reasoning Assessment Summary:\n` +
+        `PRN: ${state.profile.prn} | Branch: ${state.profile.branch} | Class: ${state.profile.studentClass} (Sem ${state.profile.semester})\n` +
+        `Attempt: #${state.attemptCount} | Score: ${r.score}/${r.N} (${r.pct}%) | Band: ${r.band}\n` +
+        `Total Time Lapse: ${state.quiz.totalTimeLapse} sec | Avg Response Time: ${r.avgResp} sec\n\n` +
+        `Note: Your detailed PDF report (${fileName}) has been downloaded to your device—please attach it to this email.\n\n` +
+        `Best Wishes,\nJSPM University Pune Aptitude Self-Preparation Module`
+      );
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+      showToast(`✉ Email saved to MyFile.xlsx & mail client opened for ${email}`);
+    }
+
+    function saveAndSendWhatsApp() {
+      const mobile = document.getElementById("reportMobileInput").value.trim();
+      if (!/^\d{10}$/.test(mobile)) {
+        showToast("Please enter a valid 10-digit numerical mobile number.", true);
+        return;
+      }
+      state.profile.whatsapp = mobile;
+      pushProfileToExcel();
+      pushAssessmentReportToExcel();
+
+      const fileName = generateAssessmentReportPdf();
+      const r = state.lastReport;
+      const msg = encodeURIComponent(
+        `*JSPM University Pune — Aptitude Assessment Report*\n` +
+        `Student: ${state.profile.fullName} (${state.profile.prn})\n` +
+        `Branch: ${state.profile.branch} | ${state.profile.studentClass} (Sem ${state.profile.semester})\n` +
+        `Attempt: #${state.attemptCount}\n` +
+        `Score: *${r.score}/${r.N} (${r.pct}%)* — ${r.band}\n` +
+        `Total Time: ${state.quiz.totalTimeLapse}s | Speed Rate: ${r.speedRate}%\n` +
+        `PDF Report Downloaded: ${fileName} (Please attach the downloaded PDF in this WhatsApp chat).`
+      );
+      window.open(`https://wa.me/91${mobile}?text=${msg}`, "_blank");
+      showToast(`📱 Mobile ${mobile} saved to MyFile.xlsx & WhatsApp opened!`);
+    }
+
+    function startAnotherAttempt() {
+      goToScreen("screen-02");
+      showToast("Ready for your next quiz attempt!");
+    }
+
+    function sendFeedbackEmail() {
+      const text = document.getElementById("feedbackComposer").value.trim();
+      const subject = encodeURIComponent(`Feedback & Suggestions — JSPM Aptitude Quiz Module (${state.profile.fullName || "Student"})`);
+      const body = encodeURIComponent(
+        `Respected Prof. Madhukar Kasture,\n\n` +
+        `Student Details: ${state.profile.fullName || "N/A"} | PRN: ${state.profile.prn || "N/A"} | Branch: ${state.profile.branch || "N/A"}\n\n` +
+        `Comments / Suggestions / Appreciations:\n${text || "(Write your comments here)"}\n\nRegards.`
+      );
+      window.location.href = `mailto:madhukar.kasture@jspmuni.ac.in?subject=${subject}&body=${body}`;
+    }
+
+    /* =========================================================================
+       10. FROZEN 3-PDF MODAL VIEWER & PDF DOWNLOADER
+       ========================================================================= */
+    function openPdfModal(type) {
+      state.activePdfModal = type;
+      document.getElementById("pdfSearchInput").value = "";
+      document.getElementById("pdfSectionFilter").value = "ALL";
+
+      const titles = {
+        syllabus: "PDF 1: Master Syllabus — Aptitude and Logical Reasoning (42 Domains)",
+        glossary: "PDF 2: Glossary of 201 Key Words, Concepts & Important Terms",
+        tips:     "PDF 3: Section-wise, Domain-wise & Subdomain-wise Tricks & Tips Guide"
+      };
+      document.getElementById("pdfModalTitle").textContent = titles[type];
+      document.getElementById("pdfModalDownloadBtn").onclick = () => downloadFrozenPdf(type);
+
+      renderPdfModalContent();
+      document.getElementById("pdfModalBackdrop").classList.add("open");
+    }
+
+    function closePdfModal() {
+      document.getElementById("pdfModalBackdrop").classList.remove("open");
+    }
+
+    function renderPdfModalContent() {
+      const type = state.activePdfModal;
+      const q = document.getElementById("pdfSearchInput").value.trim().toLowerCase();
+      const sec = document.getElementById("pdfSectionFilter").value;
+      const body = document.getElementById("pdfModalBody");
+
+      if (type === "syllabus") {
+        const filtered = MASTER_SYLLABUS.filter(item =>
+          (sec === "ALL" || item.sec === sec) &&
+          (!q || item.domain.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q))
+        );
+        body.innerHTML = `
+          <p style="margin-bottom:12px; color:#334155;"><strong>Target Examinations:</strong> UG/PG entrance examinations, university screening examinations, competitive examinations and recruitment tests.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sr.</th><th>Section</th><th>Broad Domain</th><th>Sub Domains</th></tr></thead>
+              <tbody>
+                ${filtered.map(r => `<tr><td><strong>${r.no}</strong></td><td>${r.sec}</td><td><strong>${r.domain}</strong></td><td>${r.sub}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <h4 style="color:#2E0854; margin:16px 0 8px;">Guidance for Examination Design</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Examination Category</th><th>Recommended Emphasis</th></tr></thead>
+              <tbody>${EXAM_DESIGN_GUIDANCE.map(e => `<tr><td><strong>${e.cat}</strong></td><td>${e.rec}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        `;
+      } else if (type === "glossary") {
+        const filtered = GLOSSARY_TERMS.filter(item =>
+          (sec === "ALL" || item.sec === sec) &&
+          (!q || item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q) || item.domain.toLowerCase().includes(q))
+        );
+        body.innerHTML = `
+          <p style="margin-bottom:12px; color:#334155;"><strong>Master Syllabus Companion (201 Terms Framework):</strong> Structured key definitions and exam interpretations across all 42 domains (Sections A to F).</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sr.</th><th>Broad Domain</th><th>Key Word / Concept</th><th>Detailed Definition &amp; Explanation</th></tr></thead>
+              <tbody>
+                ${filtered.map(r => `<tr><td><strong>${r.id}</strong></td><td>${r.domain}</td><td><strong>${r.term}</strong></td><td>${r.def}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (type === "tips") {
+        const filteredQ = QUESTION_BANK.filter(item =>
+          (sec === "ALL" || item.sec === sec) &&
+          (!q || item.broadDomain.toLowerCase().includes(q) || item.subDomain.toLowerCase().includes(q) || item.trickTip.toLowerCase().includes(q))
+        );
+        body.innerHTML = `
+          <h4 style="color:#2E0854; margin-bottom:8px;">I. Universal Examination Strategy (12 Core Principles)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Strategy</th><th>Practical Guidance</th></tr></thead>
+              <tbody>${UNIVERSAL_STRATEGIES.map(u => `<tr><td><strong>${u.s}</strong></td><td>${u.g}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <h4 style="color:#2E0854; margin:16px 0 8px;">Domain &amp; Subdomain Solving Routines</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sec</th><th>Broad Domain</th><th>Subdomain</th><th>Time-Saving Trick &amp; Accuracy Check</th></tr></thead>
+              <tbody>${filteredQ.map(t => `<tr><td><strong>${t.sec}</strong></td><td><strong>${t.broadDomain}</strong></td><td>${t.subDomain}</td><td>${t.trickTip}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <h4 style="color:#2E0854; margin:16px 0 8px;">II. How to Turn These Tips into a High-Score Routine</h4>
+          <ul style="padding-left:20px; color:#1E293B; line-height:1.7;">
+            ${HIGH_SCORE_ROUTINE.map(h => `<li>${h}</li>`).join("")}
+          </ul>
+        `;
+      }
+    }
+
+    function downloadFrozenPdf(type) {
+      if (!window.jspdf) {
+        showToast("jsPDF library not loaded.", true);
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+
+      doc.setFillColor(46, 8, 84);
+      doc.rect(0, 0, 595, 62, "F");
+      doc.setTextColor(255, 245, 157);
+      doc.setFontSize(10);
+      doc.text("FOR UG & PG Students of JSPM University Pune", 40, 22);
+
+      if (type === "syllabus") {
+        doc.setFontSize(15);
+        doc.text("MASTER SYLLABUS: APTITUDE AND LOGICAL REASONING (42 DOMAINS)", 40, 44);
+        doc.autoTable({
+          startY: 74,
+          head: [["No.", "Sec", "Broad Domain", "Sub Domains"]],
+          body: MASTER_SYLLABUS.map(r => [r.no, r.sec, r.domain, r.sub]),
+          headStyles: { fillColor: [88, 10, 38], textColor: [255, 245, 157] },
+          styles: { fontSize: 7.5 }
+        });
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 14,
+          head: [["Examination Category", "Recommended Emphasis"]],
+          body: EXAM_DESIGN_GUIDANCE.map(e => [e.cat, e.rec]),
+          headStyles: { fillColor: [46, 8, 84], textColor: [255, 245, 157] },
+          styles: { fontSize: 8 }
+        });
+        doc.save("Aptitude_and_Logical_Reasoning_Master_Syllabus_Detailed.pdf");
+      } else if (type === "glossary") {
+        doc.setFontSize(15);
+        doc.text("GLOSSARY OF 201 KEY WORDS, CONCEPTS & IMPORTANT TERMS", 40, 44);
+        doc.autoTable({
+          startY: 74,
+          head: [["Sr.", "Broad Domain", "Key Word / Concept", "Definition & Explanation"]],
+          body: GLOSSARY_TERMS.map(g => [g.id, g.domain, g.term, g.def]),
+          headStyles: { fillColor: [88, 10, 38], textColor: [255, 245, 157] },
+          styles: { fontSize: 7.5 }
+        });
+        doc.save("Aptitude_and_Logical_Reasoning_Glossary_201_Terms.pdf");
+      } else if (type === "tips") {
+        doc.setFontSize(15);
+        doc.text("SECTION, DOMAIN & SUBDOMAIN TRICKS & TIPS STRATEGY GUIDE", 40, 44);
+        doc.autoTable({
+          startY: 74,
+          head: [["Universal Strategy", "Practical Guidance"]],
+          body: UNIVERSAL_STRATEGIES.map(u => [u.s, u.g]),
+          headStyles: { fillColor: [88, 10, 38], textColor: [255, 245, 157] },
+          styles: { fontSize: 8 }
+        });
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 14,
+          head: [["Sec", "Broad Domain", "Subdomain", "Time-Saving Trick & Accuracy Check"]],
+          body: QUESTION_BANK.map(q => [q.sec, q.broadDomain, q.subDomain, q.trickTip]),
+          headStyles: { fillColor: [46, 8, 84], textColor: [255, 245, 157] },
+          styles: { fontSize: 7.5 }
+        });
+        doc.save("Aptitude_and_Logical_Reasoning_Section_Domain_Subdomain_Tips.pdf");
+      }
+      showToast("⬇ Reference PDF downloaded!");
+    }
+  </script>
+</body>
+</html>
